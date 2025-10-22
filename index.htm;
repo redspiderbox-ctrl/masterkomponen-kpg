@@ -11,24 +11,25 @@
       margin:0; 
       font-family:Arial, sans-serif; 
       background:#f4f6f9;
-      padding-top: 80px; /* Memberi ruang untuk header fixed */
+      padding-top: 80px;
+      font-size: 12px; /* Ukuran huruf dasar lebih kecil */
     }
     header {
       background:#c60000; 
       color:#fff; 
       padding:15px 20px;
       text-align:center; 
-      font-size:20px; 
+      font-size:20px; /* Tetap besar untuk header */
       font-weight:bold;
       display:flex; 
       align-items:center; 
-      justify-content:space-between; /* Mengubah justify-content */
-      position: fixed; /* Membuat header tetap di atas */
+      justify-content:space-between;
+      position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 1000; /* Memastikan header di atas elemen lain */
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2); /* Menambahkan bayangan untuk efek floating */
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
     .header-left {
       display: flex;
@@ -37,39 +38,39 @@
     header img { 
       height:50px; 
       border-radius:6px; 
-      margin-right: 15px; /* Menambah jarak antara logo dan judul */
+      margin-right: 15px;
     }
     .header-title {
-      flex-grow: 1; /* Memungkinkan judul tetap di tengah */
+      flex-grow: 1;
     }
     .header-right {
-      width: 65px; /* Menyeimbangkan dengan ukuran logo */
+      width: 65px;
     }
     .sidebar {
       position:fixed; 
-      top:80px; /* Menyesuaikan posisi sidebar di bawah header fixed */
+      top:80px; 
       left:0; 
       width:220px; 
-      height:calc(100% - 80px); /* Menyesuaikan tinggi sidebar */
+      height:calc(100% - 80px);
       background:#000000; 
-      padding-top:20px; /* Mengurangi padding atas */
-      overflow-y: auto; /* Menambahkan scroll jika konten sidebar terlalu panjang */
+      padding-top:20px;
+      overflow-y: auto;
     }
     .sidebar a {
       display:block; 
       color:#fff; 
       padding:12px 20px;
       text-decoration:none; 
-      font-size:16px;
-      transition: all 0.3s ease; /* Menambahkan transisi untuk efek hover */
+      font-size:13px; /* Ukuran huruf sidebar lebih kecil */
+      transition: all 0.3s ease;
     }
     .sidebar a:hover { 
       background:#1abc9c; 
-      padding-left: 25px; /* Efek geser saat hover */
+      padding-left: 25px;
     }
     .sidebar a i {
-      margin-right: 10px; /* Memberi jarak antara icon dan teks */
-      width: 20px; /* Menjaga alignment icon */
+      margin-right: 10px;
+      width: 20px;
       text-align: center;
     }
     .content { 
@@ -82,22 +83,27 @@
       margin-bottom:20px;
       border-radius:8px; 
       box-shadow:0 2px 5px rgba(0,0,0,0.1);
-      transition: transform 0.3s ease; /* Efek hover pada card */
+      transition: transform 0.3s ease;
     }
     .card:hover {
-      transform: translateY(-5px); /* Efek mengangkat card saat hover */
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2); /* Bayangan lebih besar saat hover */
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     }
     h2 {
-      color: #c60000; /* Warna judul sesuai tema */
-      border-bottom: 2px solid #c60000; /* Garis bawah judul */
+      color: #c60000;
+      border-bottom: 2px solid #c60000;
       padding-bottom: 10px;
       margin-bottom: 20px;
+      font-size: 18px; /* Ukuran h2 lebih kecil */
     }
     h3 {
       color: #333;
       margin-top: 20px;
       margin-bottom: 10px;
+      font-size: 14px; /* Ukuran h3 lebih kecil */
+    }
+    h4 {
+      font-size: 13px; /* Ukuran h4 lebih kecil */
     }
     .settings-section {
       margin-bottom: 25px;
@@ -122,36 +128,36 @@
       border-bottom: 1px solid #eee;
     }
     .table-container {
-      max-height: 500px; /* Membatasi tinggi tabel */
-      overflow-y: auto; /* Menambahkan scroll vertikal */
+      max-height: 500px;
+      overflow-y: auto;
     }
     table { 
       width:100%; 
       border-collapse:collapse; 
-      font-size:14px; 
-      white-space: nowrap; /* Mencegah teks wrap ke baris baru */
+      font-size:11px; /* Ukuran huruf tabel lebih kecil */
+      white-space: nowrap;
     }
     table th, table td {
       border:1px solid #ccc; 
-      padding:8px; /* Menambah padding untuk kenyamanan membaca */
-      text-align: left; /* Default alignment ke kiri */
+      padding:6px; /* Padding lebih kecil */
+      text-align: left;
     }
     table th { 
-      background:#c60000; /* Warna header tabel sesuai gambar */
+      background:#c60000;
       color:#fff; 
       font-weight: bold;
-      position: sticky; /* Membuat header tabel tetap */
-      top: 0; /* Menempel di atas saat scroll */
-      z-index: 10; /* Memastikan header di atas baris data */
-      text-align: center; /* Header tetap rata tengah */
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      text-align: center;
+      font-size: 12px; /* Ukuran huruf header tabel lebih kecil */
     }
     table tr:nth-child(even) { 
       background:#f9f9f9; 
     }
     table tr:hover {
-      background: #e8f4fc; /* Efek hover pada baris tabel */
+      background: #e8f4fc;
     }
-    /* Perubahan untuk alignment tabel */
     .text-center {
       text-align: center;
     }
@@ -160,21 +166,22 @@
     }
     .tools { 
       display:flex; 
-      gap:20px; 
+      gap:15px; /* Gap lebih kecil */
       align-items:center; 
       flex-wrap:wrap;
       background: #f8f9fa;
-      padding: 10px;
+      padding: 8px; /* Padding lebih kecil */
       border-radius: 5px;
     }
     .tools label { 
       font-weight:bold; 
-      margin-right:8px; 
+      margin-right:6px; /* Margin lebih kecil */
       color: #333;
+      font-size: 12px; /* Ukuran huruf label lebih kecil */
     }
     .tools input, .tools select { 
-      padding:8px; 
-      font-size:14px;
+      padding:6px; /* Padding lebih kecil */
+      font-size:12px; /* Ukuran huruf input lebih kecil */
       border: 1px solid #ddd;
       border-radius: 4px;
     }
@@ -191,7 +198,7 @@
       align-items: center;
     }
     .pagination button {
-      padding:8px 15px; 
+      padding:6px 12px; /* Padding lebih kecil */
       margin:0 5px;
       border:none; 
       border-radius:4px;
@@ -199,6 +206,7 @@
       color:#fff; 
       cursor:pointer;
       transition: all 0.3s ease;
+      font-size: 12px; /* Ukuran huruf tombol lebih kecil */
     }
     .pagination button:hover {
       background: #1abc9c;
@@ -214,17 +222,20 @@
     .pagination-info {
       flex-grow: 1;
       text-align: center;
+      font-size: 12px; /* Ukuran huruf info pagination lebih kecil */
     }
     .rows-per-page {
       display: flex;
       align-items: center;
+      font-size: 12px; /* Ukuran huruf rows per page lebih kecil */
     }
     input[type="file"] {
-      padding: 8px;
+      padding: 6px; /* Padding lebih kecil */
       border: 1px solid #ddd;
       border-radius: 4px;
       background: #f8f9fa;
       cursor: pointer;
+      font-size: 12px; /* Ukuran huruf input file lebih kecil */
     }
     input[type="file"]:hover {
       background: #e9ecef;
@@ -245,9 +256,9 @@
     }
     .status-badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 2px 6px; /* Padding lebih kecil */
       border-radius: 12px;
-      font-size: 12px;
+      font-size: 10px; /* Ukuran huruf badge lebih kecil */
       font-weight: bold;
     }
     .status-pending {
@@ -266,12 +277,53 @@
       background-color: #3498db;
       color: white;
     }
+    .status-canceled {
+      background-color: #95a5a6;
+      color: white;
+    }
+    .status-invoiced {
+      background-color: #9b59b6;
+      color: white;
+    }
+    .status-completed {
+      background-color: #27ae60;
+      color: white;
+    }
+    .status-printed {
+      background-color: #34495e;
+      color: white;
+    }
+    .status-wip {
+      background-color: #f39c12;
+      color: white;
+    }
+    .status-wip-comp {
+      background-color: #e67e22;
+      color: white;
+    }
+    .status-wip-tech {
+      background-color: #16a085;
+      color: white;
+    }
+    .status-active {
+      background-color: #27ae60;
+      color: white;
+    }
+    .status-inactive {
+      background-color: #95a5a6;
+      color: white;
+    }
+    .status-suspended {
+      background-color: #e67e22;
+      color: white;
+    }
     .filter-value {
       margin-left: 10px;
-      padding: 5px;
+      padding: 4px; /* Padding lebih kecil */
       border: 1px solid #ddd;
       border-radius: 4px;
       width: 80px;
+      font-size: 12px; /* Ukuran huruf filter value lebih kecil */
     }
     .notification {
       position: fixed;
@@ -279,12 +331,13 @@
       right: 20px;
       background: #27ae60;
       color: white;
-      padding: 15px 20px;
+      padding: 12px 16px; /* Padding lebih kecil */
       border-radius: 5px;
       box-shadow: 0 4px 8px rgba(0,0,0,0.2);
       z-index: 1001;
       display: none;
       animation: slideIn 0.3s ease-out;
+      font-size: 13px; /* Ukuran huruf notifikasi lebih kecil */
     }
     @keyframes slideIn {
       from {
@@ -297,13 +350,13 @@
       }
     }
     .btn {
-      padding: 8px 15px;
+      padding: 6px 12px; /* Padding lebih kecil */
       background: #c60000;
       color: white;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 12px; /* Ukuran huruf tombol lebih kecil */
       transition: background 0.3s ease;
     }
     .btn:hover {
@@ -321,10 +374,182 @@
     .btn-danger:hover {
       background: #c0392b;
     }
+    .btn-primary {
+      background: #3498db;
+    }
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    .btn-warning {
+      background: #f39c12;
+    }
+    .btn-warning:hover {
+      background: #e67e22;
+    }
     .file-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px; /* Gap lebih kecil */
       margin-top: 10px;
+    }
+    /* Loading animation */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .loading-spinner {
+      width: 40px; /* Ukuran spinner lebih kecil */
+      height: 40px; /* Ukuran spinner lebih kecil */
+      border: 4px solid #f3f3f3; /* Border lebih kecil */
+      border-top: 4px solid #c60000; /* Border lebih kecil */
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* Statistics styles - SEMUA DIKECILKAN */
+    .stats-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px; /* Gap lebih kecil */
+      margin-bottom: 15px; /* Margin lebih kecil */
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 6px; /* Border radius lebih kecil */
+      padding: 8px; /* Padding jauh lebih kecil */
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Shadow lebih kecil */
+      flex: 1;
+      min-width: 90px; /* Min width jauh lebih kecil */
+      border-left: 3px solid #c60000; /* Border lebih kecil */
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px); /* Transform lebih kecil */
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12); /* Shadow hover lebih kecil */
+    }
+    .stat-card h4 {
+      margin: 0 0 4px 0; /* Margin jauh lebih kecil */
+      color: #333;
+      font-size: 10px; /* Ukuran huruf stat card h4 jauh lebih kecil */
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 16px; /* Ukuran huruf stat value jauh lebih kecil */
+      font-weight: bold;
+      color: #c60000;
+      line-height: 1.2; /* Line height lebih kecil */
+    }
+    .stat-card.total {
+      border-left-color: #2c3e50;
+    }
+    .stat-card.total .stat-value {
+      color: #2c3e50;
+    }
+    .stat-card.canceled {
+      border-left-color: #95a5a6;
+    }
+    .stat-card.canceled .stat-value {
+      color: #95a5a6;
+    }
+    .stat-card.invoiced {
+      border-left-color: #9b59b6;
+    }
+    .stat-card.invoiced .stat-value {
+      color: #9b59b6;
+    }
+    .stat-card.completed {
+      border-left-color: #27ae60;
+    }
+    .stat-card.completed .stat-value {
+      color: #27ae60;
+    }
+    .stat-card.printed {
+      border-left-color: #34495e;
+    }
+    .stat-card.printed .stat-value {
+      color: #34495e;
+    }
+    .stat-card.wip {
+      border-left-color: #f39c12;
+    }
+    .stat-card.wip .stat-value {
+      color: #f39c12;
+    }
+    .stat-card.wip-comp {
+      border-left-color: #e67e22;
+    }
+    .stat-card.wip-comp .stat-value {
+      color: #e67e22;
+    }
+    .stat-card.wip-tech {
+      border-left-color: #16a085;
+    }
+    .stat-card.wip-tech .stat-value {
+      color: #16a085;
+    }
+    /* Filter section styles */
+    .filter-section {
+      background: #f8f9fa;
+      padding: 12px; /* Padding lebih kecil */
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid #c60000;
+    }
+    .filter-section h4 {
+      margin: 0 0 8px 0; /* Margin lebih kecil */
+      color: #c60000;
+      font-size: 14px; /* Ukuran huruf filter section h4 lebih kecil */
+    }
+    .filter-row {
+      display: flex;
+      gap: 12px; /* Gap lebih kecil */
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px; /* Gap lebih kecil */
+    }
+    .filter-group label {
+      font-weight: bold;
+      color: #333;
+      white-space: nowrap;
+      font-size: 12px; /* Ukuran huruf filter group label lebih kecil */
+    }
+    .filter-group input, .filter-group select {
+      padding: 6px; /* Padding lebih kecil */
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px; /* Ukuran huruf filter input lebih kecil */
+    }
+    .filter-group input:focus, .filter-group select:focus {
+      outline: none;
+      border-color: #c60000;
+      box-shadow: 0 0 5px rgba(198, 0, 0, 0.3);
+    }
+    .clear-filters {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 6px 12px; /* Padding lebih kecil */
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px; /* Ukuran huruf clear filters lebih kecil */
+      transition: background 0.3s ease;
+    }
+    .clear-filters:hover {
+      background: #c0392b;
     }
   </style>
 </head>
@@ -345,6 +570,7 @@
     <a href="#" onclick="showPage('master')"><i class="fas fa-cogs"></i> Master Komponen</a>
     <a href="#" onclick="showPage('stock')"><i class="fas fa-boxes"></i> Stock Komponen</a>
     <a href="#" onclick="showPage('reservasi')"><i class="fas fa-calendar-check"></i> Reservasi</a>
+    <a href="#" onclick="showPage('service')"><i class="fas fa-headset"></i> Service Calls</a>
     <a href="#" onclick="showPage('settings')"><i class="fas fa-cog"></i> Pengaturan</a>
     <a href="#" onclick="showPage('logout')"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
@@ -353,6 +579,14 @@
     <!-- MASTER KOMPONEN -->
     <div id="master" class="card">
       <h2><i class="fas fa-cogs"></i> Master Komponen</h2>
+      
+      <!-- Statistics -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <h4>Total Komponen</h4>
+          <div class="stat-value" id="masterTotalCount">0</div>
+        </div>
+      </div>
 
       <!-- Import Excel -->
       <h3><i class="fas fa-file-excel"></i> Import File Excel</h3>
@@ -417,6 +651,22 @@
     <!-- STOCK SPAREPART -->
     <div id="stock" class="card" style="display:none;">
       <h2><i class="fas fa-boxes"></i> Data Stock Komponen</h2>
+      
+      <!-- Statistics -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <h4>Total Stok</h4>
+          <div class="stat-value" id="stockTotalCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>Available QTY</h4>
+          <div class="stat-value" id="stockAvailableCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>QTY Alloc</h4>
+          <div class="stat-value" id="stockAllocCount">0</div>
+        </div>
+      </div>
 
       <!-- Import Excel -->
       <h3><i class="fas fa-file-excel"></i> Import File Excel</h3>
@@ -492,6 +742,22 @@
     <!-- RESERVASI -->
     <div id="reservasi" class="card" style="display:none;">
       <h2><i class="fas fa-calendar-check"></i> Reservasi Komponen</h2>
+      
+      <!-- Statistics -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <h4>Total Reservasi</h4>
+          <div class="stat-value" id="reservasiTotalCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>Qty Reservasi</h4>
+          <div class="stat-value" id="reservasiQtyCount">0</div>
+        </div>
+        <div class="stat-card">
+          <h4>Qty Close</h4>
+          <div class="stat-value" id="reservasiCloseCount">0</div>
+        </div>
+      </div>
 
       <h3><i class="fas fa-file-excel"></i> Import File Excel</h3>
       <input type="file" id="importReservasi" accept=".xlsx,.xls,.csv" onchange="importReservasiExcel()" />
@@ -503,25 +769,32 @@
         </button>
       </div>
       
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <h4><i class="fas fa-filter"></i> Filter Data</h4>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="searchReservasi"><i class="fas fa-search"></i> Cari:</label>
+            <input type="text" id="searchReservasi" placeholder="Nomor / Catatan / Part" onkeyup="applyReservasiFilter()" />
+          </div>
+          <div class="filter-group">
+            <label for="filterTeknisi"><i class="fas fa-user"></i> Teknisi:</label>
+            <select id="filterTeknisi" onchange="applyReservasiFilter()">
+              <option value="all">Semua</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterSerial"><i class="fas fa-barcode"></i> Serial Number:</label>
+            <input type="text" id="filterSerial" placeholder="Masukkan Serial Number" onkeyup="applyReservasiFilter()" />
+          </div>
+          <button class="clear-filters" onclick="clearReservasiFilters()">
+            <i class="fas fa-times"></i> Hapus Filter
+          </button>
+        </div>
+      </div>
+      
       <!-- Wrapper untuk tabel dan tools -->
       <div class="table-wrapper">
-        <!-- Tools container yang sticky -->
-        <div class="tools-container">
-          <!-- Pencarian + Filter -->
-          <div class="tools">
-            <div>
-              <label for="searchReservasi"><i class="fas fa-search"></i> Cari:</label>
-              <input type="text" id="searchReservasi" placeholder="Nomor / Catatan / Part" onkeyup="applyReservasiFilter()" />
-            </div>
-            <div>
-              <label for="filterTeknisi"><i class="fas fa-filter"></i> Filter Berdasarkan Teknisi Perbaikan:</label>
-              <select id="filterTeknisi" onchange="applyReservasiFilter()">
-                <option value="all">Semua</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
         <!-- Tabel dengan container -->
         <div class="table-container">
           <table id="reservasiTable">
@@ -567,6 +840,139 @@
       </div>
     </div>
 
+    <!-- SERVICE CALLS -->
+    <div id="service" class="card" style="display:none;">
+      <h2><i class="fas fa-headset"></i> Service Calls</h2>
+      
+      <!-- Statistics - Updated with all status types -->
+      <div class="stats-container">
+        <div class="stat-card total">
+          <h4>SEMUA</h4>
+          <div class="stat-value" id="serviceTotalCount">0</div>
+        </div>
+        <div class="stat-card canceled">
+          <h4>CANCELED</h4>
+          <div class="stat-value" id="serviceCanceledCount">0</div>
+        </div>
+        <div class="stat-card invoiced">
+          <h4>INVOICED</h4>
+          <div class="stat-value" id="serviceInvoicedCount">0</div>
+        </div>
+        <div class="stat-card completed">
+          <h4>COMPLETED</h4>
+          <div class="stat-value" id="serviceCompletedCount">0</div>
+        </div>
+        <div class="stat-card printed">
+          <h4>PRINTED</h4>
+          <div class="stat-value" id="servicePrintedCount">0</div>
+        </div>
+        <div class="stat-card wip">
+          <h4>WIP</h4>
+          <div class="stat-value" id="serviceWipCount">0</div>
+        </div>
+        <div class="stat-card wip-comp">
+          <h4>WIP COMP</h4>
+          <div class="stat-value" id="serviceWipCompCount">0</div>
+        </div>
+        <div class="stat-card wip-tech">
+          <h4>WIP TECH</h4>
+          <div class="stat-value" id="serviceWipTechCount">0</div>
+        </div>
+      </div>
+
+      <h3><i class="fas fa-file-excel"></i> Import File Excel</h3>
+      <input type="file" id="importService" accept=".xlsx,.xls,.csv" onchange="importServiceExcel()" />
+      
+      <!-- Download Excel -->
+      <div class="file-actions">
+        <button class="btn btn-success" onclick="exportServiceToExcel()">
+          <i class="fas fa-download"></i> Download Excel
+        </button>
+      </div>
+      
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <h4><i class="fas fa-filter"></i> Filter Data</h4>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="searchService"><i class="fas fa-search"></i> Cari:</label>
+            <input type="text" id="searchService" placeholder="Nomor Service Call / Nama Pemilik" onkeyup="applyServiceFilter()" />
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus"><i class="fas fa-tasks"></i> Status:</label>
+            <select id="filterStatus" onchange="applyServiceFilter()">
+              <option value="all">SEMUA</option>
+              <option value="CANCELED">CANCELED</option>
+              <option value="INVOICED">INVOICED</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="PRINTED">PRINTED</option>
+              <option value="WIP">WIP</option>
+              <option value="WIP COMP">WIP COMP</option>
+              <option value="WIP TECH">WIP TECH</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterTeknisiService"><i class="fas fa-user"></i> Nama Teknisi:</label>
+            <select id="filterTeknisiService" onchange="applyServiceFilter()">
+              <option value="all">SEMUA</option>
+              <option value="Harmindo Lamma">Harmindo Lamma</option>
+              <option value="Yandri Ottu">Yandri Ottu</option>
+              <option value="Rizaldi Abdullah">Rizaldi Abdullah</option>
+              <option value="Inosencius A.v. Faot">Inosencius A.v. Faot</option>
+            </select>
+          </div>
+          <button class="clear-filters" onclick="clearServiceFilters()">
+            <i class="fas fa-times"></i> Hapus Filter
+          </button>
+        </div>
+      </div>
+      
+      <!-- Wrapper untuk tabel dan tools -->
+      <div class="table-wrapper">
+        <!-- Tabel dengan container -->
+        <div class="table-container">
+          <table id="serviceTable">
+            <thead>
+              <tr>
+                <th>Tanggal Pendaftaran</th>
+                <th>Nomor Service Call</th>
+                <th>Jenis Layanan</th>
+                <th>Jenis Garansi</th>
+                <th>Tipe Demand</th>
+                <th>Nomor Seri</th>
+                <th>Nama Pemilik</th>
+                <th>Alamat Pemilik</th>
+                <th>Status Pengerjaan</th>
+                <th>Nama Teknisi</th>
+                <th>Tanggal Serah Terima</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <div class="pagination-controls">
+          <button id="prevService" onclick="prevServicePage()"><i class="fas fa-arrow-left"></i> Back</button>
+        </div>
+        <div class="pagination-info">
+          <span id="pageInfoService"></span>
+        </div>
+        <div class="rows-per-page">
+          <label for="rowsPerPageService">Baris per halaman:</label>
+          <select id="rowsPerPageService" onchange="changeRowsPerPageService()">
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+          <button id="nextService" onclick="nextServicePage()">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
     <!-- PENGATURAN -->
     <div id="settings" class="card" style="display:none;">
       <h2><i class="fas fa-cog"></i> Pengaturan</h2>
@@ -595,7 +1001,16 @@
       <div class="settings-section">
         <h3><i class="fas fa-save"></i> Penyimpanan Data</h3>
         <p>Data akan otomatis tersimpan di browser (localStorage) setiap kali ada perubahan.</p>
-        <button class="btn btn-danger" onclick="clearAllData()">Hapus Semua Data Tersimpan</button>
+        <div class="file-actions">
+          <button class="btn btn-success" onclick="backupData()">
+            <i class="fas fa-download"></i> Backup Data
+          </button>
+          <label for="restoreFile" class="btn">
+            <i class="fas fa-upload"></i> Restore Data
+          </label>
+          <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="restoreData(event)">
+          <button class="btn btn-danger" onclick="clearAllData()">Hapus Semua Data Tersimpan</button>
+        </div>
       </div>
     </div>
 
@@ -608,6 +1023,11 @@
 
   <!-- Notification -->
   <div id="notification" class="notification"></div>
+  
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner"></div>
+  </div>
 
   <script>
     // ---- GLOBAL FUNCTION ----
@@ -615,6 +1035,9 @@
       const pages = document.querySelectorAll('.card');
       pages.forEach(p => p.style.display = "none");
       document.getElementById(pageId).style.display = "block";
+      
+      // Update statistics when switching pages
+      updateStatistics();
     }
 
     // ---- NOTIFICATION ----
@@ -626,6 +1049,15 @@
       setTimeout(() => {
         notification.style.display = 'none';
       }, duration);
+    }
+
+    // ---- LOADING OVERLAY ----
+    function showLoading() {
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
     }
 
     // ---- LOCAL STORAGE MANAGEMENT ----
@@ -654,6 +1086,7 @@
         localStorage.removeItem('masterData');
         localStorage.removeItem('stockData');
         localStorage.removeItem('reservasiData');
+        localStorage.removeItem('serviceData');
         showNotification('Semua data berhasil dihapus!');
         
         // Reset data di memori
@@ -663,6 +1096,11 @@
         filteredStock = [];
         reservasiData = [];
         filteredReservasi = [];
+        serviceData = [];
+        filteredService = [];
+        
+        // Update statistics
+        updateStatistics();
         
         // Render ulang tabel
         if (document.getElementById('master').style.display !== 'none') {
@@ -671,8 +1109,172 @@
           renderTable();
         } else if (document.getElementById('reservasi').style.display !== 'none') {
           renderReservasiTable();
+        } else if (document.getElementById('service').style.display !== 'none') {
+          renderServiceTable();
         }
       }
+    }
+
+    // ---- BACKUP AND RESTORE ----
+    function backupData() {
+      const backup = {
+        masterData: masterData,
+        stockData: allData,
+        reservasiData: reservasiData,
+        serviceData: serviceData,
+        timestamp: new Date().toISOString()
+      };
+      
+      const dataStr = JSON.stringify(backup);
+      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+      
+      const exportFileDefaultName = `dashboard_backup_${new Date().toISOString().slice(0,10)}.json`;
+      
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+      
+      showNotification('Data backup berhasil!');
+    }
+
+    function restoreData(event) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        try {
+          const backup = JSON.parse(e.target.result);
+          
+          if (confirm('Restore backup akan menimpa data saat ini. Lanjutkan?')) {
+            masterData = backup.masterData || [];
+            allData = backup.stockData || [];
+            reservasiData = backup.reservasiData || [];
+            serviceData = backup.serviceData || [];
+            
+            // Save to localStorage
+            saveToLocalStorage('masterData', masterData);
+            saveToLocalStorage('stockData', allData);
+            saveToLocalStorage('reservasiData', reservasiData);
+            saveToLocalStorage('serviceData', serviceData);
+            
+            // Refresh current display
+            loadDataFromStorage();
+            updateStatistics();
+            
+            showNotification('Data berhasil dipulihkan!');
+          }
+        } catch (error) {
+          showNotification('Restore gagal: File backup tidak valid!', 5000);
+        }
+      };
+      
+      reader.readAsText(file);
+    }
+
+    // ---- STATISTICS ----
+    function updateStatistics() {
+      // Master components statistics
+      document.getElementById('masterTotalCount').textContent = masterData.length;
+      
+      // Stock statistics
+      let totalQty = 0;
+      let totalAlloc = 0;
+      let totalAvailable = 0;
+      
+      allData.forEach(row => {
+        totalQty += parseInt(row[stockIndexMap[5]]) || 0;
+        totalAlloc += parseInt(row[stockIndexMap[6]]) || 0;
+        totalAvailable += parseInt(row[stockIndexMap[7]]) || 0;
+      });
+      
+      document.getElementById('stockTotalCount').textContent = totalQty;
+      document.getElementById('stockAllocCount').textContent = totalAlloc;
+      document.getElementById('stockAvailableCount').textContent = totalAvailable;
+      
+      // Reservasi statistics
+      let totalReservasiQty = 0;
+      let totalCloseQty = 0;
+      
+      reservasiData.forEach(row => {
+        totalReservasiQty += parseInt(row[reservasiIndexMap[3]]) || 0;
+        totalCloseQty += parseInt(row[reservasiIndexMap[5]]) || 0;
+      });
+      
+      document.getElementById('reservasiTotalCount').textContent = reservasiData.length;
+      document.getElementById('reservasiQtyCount').textContent = totalReservasiQty;
+      document.getElementById('reservasiCloseCount').textContent = totalCloseQty;
+      
+      // Service statistics - Updated for all status types
+      let totalCount = 0;
+      let canceledCount = 0;
+      let invoicedCount = 0;
+      let completedCount = 0;
+      let printedCount = 0;
+      let wipCount = 0;
+      let wipCompCount = 0;
+      let wipTechCount = 0;
+      
+      serviceData.forEach(row => {
+        const status = row[serviceIndexMap[8]] || "";
+        totalCount++;
+        
+        if (status.toUpperCase() === 'CANCELED') {
+          canceledCount++;
+        } else if (status.toUpperCase() === 'INVOICED') {
+          invoicedCount++;
+        } else if (status.toUpperCase() === 'COMPLETED') {
+          completedCount++;
+        } else if (status.toUpperCase() === 'PRINTED') {
+          printedCount++;
+        } else if (status.toUpperCase() === 'WIP') {
+          wipCount++;
+        } else if (status.toUpperCase() === 'WIP COMP') {
+          wipCompCount++;
+        } else if (status.toUpperCase() === 'WIP TECH') {
+          wipTechCount++;
+        }
+      });
+      
+      // Update all status statistics
+      document.getElementById('serviceTotalCount').textContent = totalCount;
+      document.getElementById('serviceCanceledCount').textContent = canceledCount;
+      document.getElementById('serviceInvoicedCount').textContent = invoicedCount;
+      document.getElementById('serviceCompletedCount').textContent = completedCount;
+      document.getElementById('servicePrintedCount').textContent = printedCount;
+      document.getElementById('serviceWipCount').textContent = wipCount;
+      document.getElementById('serviceWipCompCount').textContent = wipCompCount;
+      document.getElementById('serviceWipTechCount').textContent = wipTechCount;
+    }
+
+    // ---- DATA VALIDATION ----
+    function validateMasterData(data) {
+      const errors = [];
+      data.forEach((row, index) => {
+        if (!row[0]) errors.push(`Baris ${index + 1}: Part Number tidak boleh kosong`);
+        if (!row[1]) errors.push(`Baris ${index + 1}: Description tidak boleh kosong`);
+      });
+      
+      if (errors.length > 0) {
+        showNotification(`Validasi gagal: ${errors.join(', ')}`, 5000);
+        return false;
+      }
+      return true;
+    }
+
+    function validateStockData(data) {
+      const errors = [];
+      data.forEach((row, index) => {
+        if (!row[1]) errors.push(`Baris ${index + 1}: Tipe Lokasi tidak boleh kosong`);
+        if (!row[2]) errors.push(`Baris ${index + 1}: Nama tidak boleh kosong`);
+        if (!row[3]) errors.push(`Baris ${index + 1}: Part tidak boleh kosong`);
+      });
+      
+      if (errors.length > 0) {
+        showNotification(`Validasi gagal: ${errors.join(', ')}`, 5000);
+        return false;
+      }
+      return true;
     }
 
     // ---- EXPORT TO EXCEL ----
@@ -682,40 +1284,49 @@
         return;
       }
 
-      // Buat workbook baru
-      const wb = XLSX.utils.book_new();
+      showLoading();
       
-      // Buat worksheet dari data
-      const ws = XLSX.utils.json_to_sheet(filteredStock.map((row, index) => {
-        return {
-          "No.": index + 1,
-          "Tipe Lokasi": row[stockIndexMap[1]] || "",
-          "Nama": row[stockIndexMap[2]] || "",
-          "Part": row[stockIndexMap[3]] || "",
-          "Deskripsi Part": row[stockIndexMap[4]] || "",
-          "QTY": row[stockIndexMap[5]] || "",
-          "QTY Alloc": row[stockIndexMap[6]] || "",
-          "Available QTY": row[stockIndexMap[7]] || "",
-          "Return To Factory": row[stockIndexMap[8]] || ""
-        };
-      }));
-      
-      // Tambahkan worksheet ke workbook
-      XLSX.utils.book_append_sheet(wb, ws, "Stock Komponen");
-      
-      // Generate nama file dengan timestamp
-      const now = new Date();
-      const timestamp = now.getFullYear() + 
-                      String(now.getMonth() + 1).padStart(2, '0') + 
-                      String(now.getDate()).padStart(2, '0') + '_' +
-                      String(now.getHours()).padStart(2, '0') + 
-                      String(now.getMinutes()).padStart(2, '0');
-      const fileName = `Data_Stock_Komponen_${timestamp}.xlsx`;
-      
-      // Download file
-      XLSX.writeFile(wb, fileName);
-      
-      showNotification('Data berhasil diekspor ke Excel!');
+      try {
+        // Buat workbook baru
+        const wb = XLSX.utils.book_new();
+        
+        // Buat worksheet dari data
+        const ws = XLSX.utils.json_to_sheet(filteredStock.map((row, index) => {
+          return {
+            "No.": index + 1,
+            "Tipe Lokasi": row[stockIndexMap[1]] || "",
+            "Nama": row[stockIndexMap[2]] || "",
+            "Part": row[stockIndexMap[3]] || "",
+            "Deskripsi Part": row[stockIndexMap[4]] || "",
+            "QTY": row[stockIndexMap[5]] || "",
+            "QTY Alloc": row[stockIndexMap[6]] || "",
+            "Available QTY": row[stockIndexMap[7]] || "",
+            "Return To Factory": row[stockIndexMap[8]] || ""
+          };
+        }));
+        
+        // Tambahkan worksheet ke workbook
+        XLSX.utils.book_append_sheet(wb, ws, "Stock Komponen");
+        
+        // Generate nama file dengan timestamp
+        const now = new Date();
+        const timestamp = now.getFullYear() + 
+                        String(now.getMonth() + 1).padStart(2, '0') + 
+                        String(now.getDate()).padStart(2, '0') + '_' +
+                        String(now.getHours()).padStart(2, '0') + 
+                        String(now.getMinutes()).padStart(2, '0');
+        const fileName = `Data_Stock_Komponen_${timestamp}.xlsx`;
+        
+        // Download file
+        XLSX.writeFile(wb, fileName);
+        
+        showNotification('Data berhasil diekspor ke Excel!');
+      } catch (error) {
+        console.error('Export error:', error);
+        showNotification('Gagal mengekspor data ke Excel!', 5000);
+      } finally {
+        hideLoading();
+      }
     }
 
     // ---- EXPORT RESERVASI TO EXCEL ----
@@ -725,44 +1336,108 @@
         return;
       }
 
-      // Buat workbook baru
-      const wb = XLSX.utils.book_new();
+      showLoading();
       
-      // Buat worksheet dari data
-      const ws = XLSX.utils.json_to_sheet(filteredReservasi.map((row, index) => {
-        return {
-          "No.": index + 1,
-          "Nomor": row[reservasiIndexMap[0]] || "",
-          "Catatan": row[reservasiIndexMap[1]] || "",
-          "Part": row[reservasiIndexMap[2]] || "",
-          "Qty Reservasi": row[reservasiIndexMap[3]] || "",
-          "Qty Transaksi": row[reservasiIndexMap[4]] || "",
-          "Qty Close": row[reservasiIndexMap[5]] || "",
-          "Part Demand": row[reservasiIndexMap[6]] || "",
-          "Serial Number": row[reservasiIndexMap[7]] || "",
-          "Return To Factory": row[reservasiIndexMap[8]] || "",
-          "Teknisi Perbaikan": row[reservasiIndexMap[9]] || "",
-          "Analisa SA": row[reservasiIndexMap[10]] || "",
-          "Disetujui Pada": formatDateTime(row[reservasiIndexMap[11]])
-        };
-      }));
+      try {
+        // Buat workbook baru
+        const wb = XLSX.utils.book_new();
+        
+        // Buat worksheet dari data
+        const ws = XLSX.utils.json_to_sheet(filteredReservasi.map((row, index) => {
+          return {
+            "No.": index + 1,
+            "Nomor": row[reservasiIndexMap[0]] || "",
+            "Catatan": row[reservasiIndexMap[1]] || "",
+            "Part": row[reservasiIndexMap[2]] || "",
+            "Qty Reservasi": row[reservasiIndexMap[3]] || "",
+            "Qty Transaksi": row[reservasiIndexMap[4]] || "",
+            "Qty Close": row[reservasiIndexMap[5]] || "",
+            "Part Demand": row[reservasiIndexMap[6]] || "",
+            "Serial Number": row[reservasiIndexMap[7]] || "",
+            "Return To Factory": row[reservasiIndexMap[8]] || "",
+            "Teknisi Perbaikan": row[reservasiIndexMap[9]] || "",
+            "Analisa SA": row[reservasiIndexMap[10]] || "",
+            "Disetujui Pada": formatDateTime(row[reservasiIndexMap[11]])
+          };
+        }));
+        
+        // Tambahkan worksheet ke workbook
+        XLSX.utils.book_append_sheet(wb, ws, "Reservasi Komponen");
+        
+        // Generate nama file dengan timestamp
+        const now = new Date();
+        const timestamp = now.getFullYear() + 
+                        String(now.getMonth() + 1).padStart(2, '0') + 
+                        String(now.getDate()).padStart(2, '0') + '_' +
+                        String(now.getHours()).padStart(2, '0') + 
+                        String(now.getMinutes()).padStart(2, '0');
+        const fileName = `Data_Reservasi_Komponen_${timestamp}.xlsx`;
+        
+        // Download file
+        XLSX.writeFile(wb, fileName);
+        
+        showNotification('Data reservasi berhasil diekspor ke Excel!');
+      } catch (error) {
+        console.error('Export error:', error);
+        showNotification('Gagal mengekspor data reservasi ke Excel!', 5000);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // ---- EXPORT SERVICE TO EXCEL ----
+    function exportServiceToExcel() {
+      if (filteredService.length === 0) {
+        showNotification('Tidak ada data untuk diekspor!', 5000);
+        return;
+      }
+
+      showLoading();
       
-      // Tambahkan worksheet ke workbook
-      XLSX.utils.book_append_sheet(wb, ws, "Reservasi Komponen");
-      
-      // Generate nama file dengan timestamp
-      const now = new Date();
-      const timestamp = now.getFullYear() + 
-                      String(now.getMonth() + 1).padStart(2, '0') + 
-                      String(now.getDate()).padStart(2, '0') + '_' +
-                      String(now.getHours()).padStart(2, '0') + 
-                      String(now.getMinutes()).padStart(2, '0');
-      const fileName = `Data_Reservasi_Komponen_${timestamp}.xlsx`;
-      
-      // Download file
-      XLSX.writeFile(wb, fileName);
-      
-      showNotification('Data reservasi berhasil diekspor ke Excel!');
+      try {
+        // Buat workbook baru
+        const wb = XLSX.utils.book_new();
+        
+        // Buat worksheet dari data
+        const ws = XLSX.utils.json_to_sheet(filteredService.map((row, index) => {
+          return {
+            "No.": index + 1,
+            "Tanggal Pendaftaran": formatDateOnly(row[serviceIndexMap[0]]),
+            "Nomor Service Call": row[serviceIndexMap[1]] || "",
+            "Jenis Layanan": row[serviceIndexMap[2]] || "",
+            "Jenis Garansi": row[serviceIndexMap[3]] || "",
+            "Tipe Demand": row[serviceIndexMap[4]] || "",
+            "Nomor Seri": row[serviceIndexMap[5]] || "",
+            "Nama Pemilik": row[serviceIndexMap[6]] || "",
+            "Alamat Pemilik": row[serviceIndexMap[7]] || "",
+            "Status Pengerjaan": row[serviceIndexMap[8]] || "",
+            "Nama Teknisi": row[serviceIndexMap[9]] || "",
+            "Tanggal Serah Terima": formatDateTime(row[serviceIndexMap[10]])
+          };
+        }));
+        
+        // Tambahkan worksheet ke workbook
+        XLSX.utils.book_append_sheet(wb, ws, "Service Calls");
+        
+        // Generate nama file dengan timestamp
+        const now = new Date();
+        const timestamp = now.getFullYear() + 
+                        String(now.getMonth() + 1).padStart(2, '0') + 
+                        String(now.getDate()).padStart(2, '0') + '_' +
+                        String(now.getHours()).padStart(2, '0') + 
+                        String(now.getMinutes()).padStart(2, '0');
+        const fileName = `Data_Service_Calls_${timestamp}.xlsx`;
+        
+        // Download file
+        XLSX.writeFile(wb, fileName);
+        
+        showNotification('Data service calls berhasil diekspor ke Excel!');
+      } catch (error) {
+        console.error('Export error:', error);
+        showNotification('Gagal mengekspor data service calls ke Excel!', 5000);
+      } finally {
+        hideLoading();
+      }
     }
 
     // ---- LOGO ----
@@ -806,38 +1481,82 @@
       
       return `${day}/${month}/${year} ${hours}:${minutes}`;
     }
+    
+    // ---- FUNGSI FORMAT TANGGAL SAJA (tanpa jam) ----
+    function formatDateOnly(dateString) {
+      if (!dateString) return "";
+      
+      // Jika dateString adalah objek Date Excel (angka)
+      if (typeof dateString === 'number') {
+        const date = new Date((dateString - 25569) * 86400 * 1000);
+        return formatDateOnlyObject(date);
+      }
+      
+      // Coba parsing sebagai string tanggal
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) {
+        return dateString; // Kembalikan asli jika tidak bisa diparsing
+      }
+      
+      return formatDateOnlyObject(date);
+    }
+    
+    function formatDateOnlyObject(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      
+      return `${day}/${month}/${year}`;
+    }
 
     // ---- MASTER KOMPONEN ----
     let masterData = [];
     let filteredMaster = [];
     let currentMasterPage = 1;
-    let rowsPerPageMaster = 15; // Diubah dari 20 menjadi 15
+    let rowsPerPageMaster = 15;
 
     function importMasterExcel() {
       const file = document.getElementById('importMaster').files[0];
+      if (!file) return;
+      
+      showLoading();
+      
       const reader = new FileReader();
       reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, {type: 'array'});
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(sheet, {header:1});
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, {type: 'array'});
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, {header:1});
 
-        const headers = ["No.","Part Number","Description"];
-        const excelHeaders = json[0].map(h => h.toString().trim());
-        let indexMap = headers.map(h => excelHeaders.indexOf(h));
+          const headers = ["No.","Part Number","Description"];
+          const excelHeaders = json[0].map(h => h.toString().trim());
+          let indexMap = headers.map(h => excelHeaders.indexOf(h));
 
-        masterData = json.slice(1).filter(r => r.length > 0).map(r => [
-          r[indexMap[1]] || "",
-          r[indexMap[2]] || ""
-        ]);
+          const tempData = json.slice(1).filter(r => r.length > 0).map(r => [
+            r[indexMap[1]] || "",
+            r[indexMap[2]] || ""
+          ]);
 
-        // Simpan ke localStorage
-        saveToLocalStorage('masterData', masterData);
-        
-        updatePartFilter(masterData);
-        filteredMaster = masterData;
-        currentMasterPage = 1;
-        renderMasterTable();
+          if (!validateMasterData(tempData)) {
+            hideLoading();
+            return;
+          }
+
+          masterData = tempData;
+          saveToLocalStorage('masterData', masterData);
+          
+          updatePartFilter(masterData);
+          filteredMaster = masterData;
+          currentMasterPage = 1;
+          renderMasterTable();
+          updateStatistics();
+        } catch (error) {
+          console.error('Import error:', error);
+          showNotification('Gagal mengimpor file Excel!', 5000);
+        } finally {
+          hideLoading();
+        }
       };
       reader.readAsArrayBuffer(file);
     }
@@ -936,33 +1655,51 @@
 
     // ---- STOCK KOMPONEN ----
     let stockIndexMap = [];
+    let allData = [];
     let filteredStock = [];
     let currentStockPage = 1;
-    let rowsPerPageStock = 15; // Diubah dari 20 menjadi 15
+    let rowsPerPageStock = 15;
 
     function importExcel() {
       const file = document.getElementById('importFile').files[0];
+      if (!file) return;
+      
+      showLoading();
+      
       const reader = new FileReader();
       reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, {type: 'array'});
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(sheet, {header:1});
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, {type: 'array'});
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, {header:1});
 
-        const headers = ["No.","Tipe Lokasi","Nama","Part","Deskripsi Part","QTY","QTY Alloc","Available QTY","Return To Factory"];
-        const excelHeaders = json[0].map(h => h.toString().trim());
-        stockIndexMap = headers.map(h => excelHeaders.indexOf(h));
+          const headers = ["No.","Tipe Lokasi","Nama","Part","Deskripsi Part","QTY","QTY Alloc","Available QTY","Return To Factory"];
+          const excelHeaders = json[0].map(h => h.toString().trim());
+          stockIndexMap = headers.map(h => excelHeaders.indexOf(h));
 
-        allData = json.slice(1).filter(r => r.length > 0);
-        
-        // Simpan ke localStorage
-        saveToLocalStorage('stockData', allData);
-        
-        filteredStock = allData;
+          const tempData = json.slice(1).filter(r => r.length > 0);
+          
+          if (!validateStockData(tempData)) {
+            hideLoading();
+            return;
+          }
 
-        updateFilterOptions(allData);
-        currentStockPage = 1;
-        renderTable();
+          allData = tempData;
+          saveToLocalStorage('stockData', allData);
+          
+          filteredStock = allData;
+
+          updateFilterOptions(allData);
+          currentStockPage = 1;
+          renderTable();
+          updateStatistics();
+        } catch (error) {
+          console.error('Import error:', error);
+          showNotification('Gagal mengimpor file Excel!', 5000);
+        } finally {
+          hideLoading();
+        }
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1101,27 +1838,37 @@
 
     function importReservasiExcel() {
       const file = document.getElementById('importReservasi').files[0];
+      if (!file) return;
+      
+      showLoading();
+      
       const reader = new FileReader();
       reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, {type: 'array'});
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(sheet, {header:1});
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, {type: 'array'});
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, {header:1});
 
-        const headers = ["Nomor","Catatan","Part","Qty Reservasi","Qty Transaksi","Qty Close","Part Demand","Serial Number","Return To Factory","Teknisi Perbaikan","Analisa SA","Disetujui Pada"];
-        const excelHeaders = json[0].map(h => h.toString().trim());
-        reservasiIndexMap = headers.map(h => excelHeaders.indexOf(h));
+          const headers = ["Nomor","Catatan","Part","Qty Reservasi","Qty Transaksi","Qty Close","Part Demand","Serial Number","Return To Factory","Teknisi Perbaikan","Analisa SA","Disetujui Pada"];
+          const excelHeaders = json[0].map(h => h.toString().trim());
+          reservasiIndexMap = headers.map(h => excelHeaders.indexOf(h));
 
-        reservasiData = json.slice(1).filter(r => r.length > 0);
-        
-        // Simpan ke localStorage
-        saveToLocalStorage('reservasiData', reservasiData);
-        
-        filteredReservasi = reservasiData;
-        currentReservasiPage = 1;
-        
-        updateTeknisiFilter(reservasiData);
-        renderReservasiTable();
+          reservasiData = json.slice(1).filter(r => r.length > 0);
+          saveToLocalStorage('reservasiData', reservasiData);
+          
+          filteredReservasi = reservasiData;
+          currentReservasiPage = 1;
+          
+          updateTeknisiFilter(reservasiData);
+          renderReservasiTable();
+          updateStatistics();
+        } catch (error) {
+          console.error('Import error:', error);
+          showNotification('Gagal mengimpor file Excel!', 5000);
+        } finally {
+          hideLoading();
+        }
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1189,10 +1936,18 @@
         cellPartDemand.textContent = row[reservasiIndexMap[6]] || "";
         cellPartDemand.className = "text-left";
         
-        // Kolom Serial Number (rata kiri)
+        // Kolom Serial Number (rata kiri) - Highlight jika ada filter
         let cellSerial = newRow.insertCell();
-        cellSerial.textContent = row[reservasiIndexMap[7]] || "";
+        const serialValue = row[reservasiIndexMap[7]] || "";
+        cellSerial.textContent = serialValue;
         cellSerial.className = "text-left";
+        
+        // Highlight serial number jika sesuai dengan filter
+        const filterSerial = document.getElementById("filterSerial").value.trim();
+        if (filterSerial && serialValue.toLowerCase().includes(filterSerial.toLowerCase())) {
+          cellSerial.style.backgroundColor = "#fff3cd";
+          cellSerial.style.fontWeight = "bold";
+        }
         
         // Kolom Return To Factory (rata tengah)
         let cellReturn = newRow.insertCell();
@@ -1226,6 +1981,7 @@
     function applyReservasiFilter() {
       const searchVal = document.getElementById("searchReservasi").value.toLowerCase();
       const filterTeknisi = document.getElementById("filterTeknisi").value;
+      const filterSerial = document.getElementById("filterSerial").value.toLowerCase().trim();
 
       filteredReservasi = reservasiData;
 
@@ -1234,6 +1990,14 @@
         filteredReservasi = filteredReservasi.filter(r => {
           const teknisi = r[reservasiIndexMap[9]] || "";
           return teknisi === filterTeknisi;
+        });
+      }
+
+      // Filter berdasarkan Serial Number
+      if (filterSerial) {
+        filteredReservasi = filteredReservasi.filter(r => {
+          const serial = r[reservasiIndexMap[7]] || "";
+          return serial.toLowerCase().includes(filterSerial);
         });
       }
 
@@ -1250,6 +2014,20 @@
 
       currentReservasiPage = 1;
       renderReservasiTable();
+    }
+
+    function clearReservasiFilters() {
+      // Clear all filter inputs
+      document.getElementById("searchReservasi").value = "";
+      document.getElementById("filterTeknisi").value = "all";
+      document.getElementById("filterSerial").value = "";
+      
+      // Reset filtered data
+      filteredReservasi = reservasiData;
+      currentReservasiPage = 1;
+      renderReservasiTable();
+      
+      showNotification("Filter berhasil dihapus!");
     }
 
     function prevReservasiPage() {
@@ -1272,8 +2050,236 @@
       renderReservasiTable();
     }
 
-    // load data dari localStorage saat halaman dimuat
-    window.onload = function() {
+    // ---- SERVICE CALLS ----
+    let serviceData = [];
+    let serviceIndexMap = [];
+    let filteredService = [];
+    let currentServicePage = 1;
+    let rowsPerPageService = 15;
+
+    function importServiceExcel() {
+      const file = document.getElementById('importService').files[0];
+      if (!file) return;
+      
+      showLoading();
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, {type: 'array'});
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, {header:1});
+
+          const headers = ["Tanggal Pendaftaran","Nomor Service Call","Jenis Layanan","Jenis Garansi","Tipe Demand","Nomor Seri","Nama Pemilik","Alamat Pemilik","Status Pengerjaan","Nama Teknisi","Tanggal Serah Terima"];
+          const excelHeaders = json[0].map(h => h.toString().trim());
+          serviceIndexMap = headers.map(h => excelHeaders.indexOf(h));
+
+          serviceData = json.slice(1).filter(r => r.length > 0);
+          saveToLocalStorage('serviceData', serviceData);
+          
+          filteredService = serviceData;
+          currentServicePage = 1;
+          renderServiceTable();
+          updateStatistics();
+        } catch (error) {
+          console.error('Import error:', error);
+          showNotification('Gagal mengimpor file Excel!', 5000);
+        } finally {
+          hideLoading();
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderServiceTable() {
+      const tbody = document.getElementById("serviceTable").querySelector("tbody");
+      tbody.innerHTML = "";
+
+      const start = (currentServicePage - 1) * rowsPerPageService;
+      const end = start + rowsPerPageService;
+      const pageData = filteredService.slice(start, end);
+
+      pageData.forEach((row, i) => {
+        let newRow = tbody.insertRow();
+        
+        // Kolom Tanggal Pendaftaran (rata kiri) dengan format tanggal saja
+        let cellTanggal = newRow.insertCell();
+        const tanggalValue = row[serviceIndexMap[0]] || "";
+        cellTanggal.textContent = formatDateOnly(tanggalValue);
+        cellTanggal.className = "text-left";
+        
+        // Kolom Nomor Service Call (rata kiri)
+        let cellNomor = newRow.insertCell();
+        cellNomor.textContent = row[serviceIndexMap[1]] || "";
+        cellNomor.className = "text-left";
+        
+        // Kolom Jenis Layanan (rata kiri)
+        let cellLayanan = newRow.insertCell();
+        cellLayanan.textContent = row[serviceIndexMap[2]] || "";
+        cellLayanan.className = "text-left";
+        
+        // Kolom Jenis Garansi (rata kiri)
+        let cellGaransi = newRow.insertCell();
+        cellGaransi.textContent = row[serviceIndexMap[3]] || "";
+        cellGaransi.className = "text-left";
+        
+        // Kolom Tipe Demand (rata kiri)
+        let cellDemand = newRow.insertCell();
+        cellDemand.textContent = row[serviceIndexMap[4]] || "";
+        cellDemand.className = "text-left";
+        
+        // Kolom Nomor Seri (rata kiri)
+        let cellSeri = newRow.insertCell();
+        cellSeri.textContent = row[serviceIndexMap[5]] || "";
+        cellSeri.className = "text-left";
+        
+        // Kolom Nama Pemilik (rata kiri)
+        let cellPemilik = newRow.insertCell();
+        cellPemilik.textContent = row[serviceIndexMap[6]] || "";
+        cellPemilik.className = "text-left";
+        
+        // Kolom Alamat Pemilik (rata kiri)
+        let cellAlamat = newRow.insertCell();
+        cellAlamat.textContent = row[serviceIndexMap[7]] || "";
+        cellAlamat.className = "text-left";
+        
+        // Kolom Status Pengerjaan (rata kiri)
+        let cellStatus = newRow.insertCell();
+        const statusValue = row[serviceIndexMap[8]] || "";
+        cellStatus.className = "text-left";
+        
+        // Tambahkan badge status dengan warna yang sesuai
+        if (statusValue) {
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'status-badge';
+          
+          // Menggunakan status yang baru
+          const statusUpper = statusValue.toUpperCase();
+          if (statusUpper === 'CANCELED') {
+            statusBadge.classList.add('status-canceled');
+          } else if (statusUpper === 'INVOICED') {
+            statusBadge.classList.add('status-invoiced');
+          } else if (statusUpper === 'COMPLETED') {
+            statusBadge.classList.add('status-completed');
+          } else if (statusUpper === 'PRINTED') {
+            statusBadge.classList.add('status-printed');
+          } else if (statusUpper === 'WIP') {
+            statusBadge.classList.add('status-wip');
+          } else if (statusUpper === 'WIP COMP') {
+            statusBadge.classList.add('status-wip-comp');
+          } else if (statusUpper === 'WIP TECH') {
+            statusBadge.classList.add('status-wip-tech');
+          } else {
+            // Default untuk status lainnya
+            statusBadge.classList.add('status-pending');
+          }
+          
+          statusBadge.textContent = statusValue;
+          cellStatus.innerHTML = '';
+          cellStatus.appendChild(statusBadge);
+        }
+        
+        // Kolom Nama Teknisi (rata kiri) - Highlight jika ada filter
+        let cellTeknisi = newRow.insertCell();
+        const teknisiValue = row[serviceIndexMap[9]] || "";
+        cellTeknisi.textContent = teknisiValue;
+        cellTeknisi.className = "text-left";
+        
+        // Highlight nama teknisi jika sesuai dengan filter
+        const filterTeknisi = document.getElementById("filterTeknisiService").value;
+        if (filterTeknisi !== "all" && teknisiValue === filterTeknisi) {
+          cellTeknisi.style.backgroundColor = "#fff3cd";
+          cellTeknisi.style.fontWeight = "bold";
+        }
+        
+        // Kolom Tanggal Serah Terima (rata kiri) dengan format tanggal
+        let cellSerah = newRow.insertCell();
+        const serahValue = row[serviceIndexMap[10]] || "";
+        cellSerah.textContent = formatDateTime(serahValue);
+        cellSerah.className = "text-left";
+      });
+
+      document.getElementById("pageInfoService").textContent =
+        `Halaman ${currentServicePage} dari ${Math.ceil(filteredService.length / rowsPerPageService)}`;
+
+      document.getElementById("prevService").disabled = currentServicePage === 1;
+      document.getElementById("nextService").disabled = end >= filteredService.length;
+    }
+
+    function applyServiceFilter() {
+      const searchVal = document.getElementById("searchService").value.toLowerCase();
+      const filterStatus = document.getElementById("filterStatus").value;
+      const filterTeknisi = document.getElementById("filterTeknisiService").value;
+
+      filteredService = serviceData;
+
+      // Filter berdasarkan Status Pengerjaan - Updated for new status options
+      if (filterStatus !== "all") {
+        filteredService = filteredService.filter(r => {
+          const status = r[serviceIndexMap[8]] || "";
+          return status.toUpperCase() === filterStatus;
+        });
+      }
+
+      // Filter berdasarkan Nama Teknisi
+      if (filterTeknisi !== "all") {
+        filteredService = filteredService.filter(r => {
+          const teknisi = r[serviceIndexMap[9]] || "";
+          return teknisi === filterTeknisi;
+        });
+      }
+
+      // Filter berdasarkan pencarian
+      if (searchVal) {
+        filteredService = filteredService.filter(r => {
+          return (
+            (r[serviceIndexMap[1]] && r[serviceIndexMap[1]].toString().toLowerCase().includes(searchVal)) ||
+            (r[serviceIndexMap[6]] && r[serviceIndexMap[6]].toString().toLowerCase().includes(searchVal))
+          );
+        });
+      }
+
+      currentServicePage = 1;
+      renderServiceTable();
+    }
+
+    function clearServiceFilters() {
+      // Clear all filter inputs
+      document.getElementById("searchService").value = "";
+      document.getElementById("filterStatus").value = "all";
+      document.getElementById("filterTeknisiService").value = "all";
+      
+      // Reset filtered data
+      filteredService = serviceData;
+      currentServicePage = 1;
+      renderServiceTable();
+      
+      showNotification("Filter berhasil dihapus!");
+    }
+
+    function prevServicePage() {
+      if (currentServicePage > 1) {
+        currentServicePage--;
+        renderServiceTable();
+      }
+    }
+
+    function nextServicePage() {
+      if (currentServicePage * rowsPerPageService < filteredService.length) {
+        currentServicePage++;
+        renderServiceTable();
+      }
+    }
+
+    function changeRowsPerPageService() {
+      rowsPerPageService = parseInt(document.getElementById("rowsPerPageService").value);
+      currentServicePage = 1;
+      renderServiceTable();
+    }
+
+    // ---- DATA LOADING ----
+    function loadDataFromStorage() {
       // Load logo
       const savedLogo = localStorage.getItem("dashboardLogo");
       if (savedLogo) document.getElementById("logo").src = savedLogo;
@@ -1293,6 +2299,16 @@
       filteredReservasi = reservasiData;
       updateTeknisiFilter(reservasiData);
       renderReservasiTable();
+      
+      serviceData = loadFromLocalStorage('serviceData');
+      filteredService = serviceData;
+      renderServiceTable();
+    }
+
+    // load data dari localStorage saat halaman dimuat
+    window.onload = function() {
+      loadDataFromStorage();
+      updateStatistics();
     };
   </script>
 </body>
