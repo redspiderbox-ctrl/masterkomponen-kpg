@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stock Opname Sparepart</title>
+  <title>Stock Opname Sparepart - Real-time</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -26,6 +26,7 @@
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); } }
     @keyframes highlight-row { 0% { background-color: var(--accent-dim); } 100% { background-color: transparent; } }
+    @keyframes flash-update { 0% { background-color: rgba(34,197,94,0.3); } 100% { background-color: transparent; } }
     .animate-fade-up { animation: fadeSlideUp 0.5s ease-out forwards; } .animate-delay-1 { animation-delay: 0.1s; opacity: 0; } .animate-delay-2 { animation-delay: 0.2s; opacity: 0; } .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-weight: 500; font-size: 14px; transition: all 0.2s ease; cursor: pointer; border: none; outline: none; font-family: 'Space Grotesk', sans-serif; }
     .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -39,15 +40,18 @@
     .table-container { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
     table { width: 100%; border-collapse: collapse; }
     th { background: var(--bg-secondary); padding: 14px 16px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; position: sticky; top: 0; z-index: 5; }
-    td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; transition: background 0.3s ease; }
     tr:last-child td { border-bottom: none; } tr:hover { background: rgba(250,204,21,0.03); } tr.highlight { background: var(--accent-dim); animation: highlight-row 2s ease-out forwards; }
+    tr.flash-update { animation: flash-update 1s ease-out forwards; }
     .selisih-positive { color: var(--success); font-weight: 600; } .selisih-negative { color: var(--danger); font-weight: 600; } .selisih-zero { color: var(--muted); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
     .drop-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; } .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: var(--accent-dim); }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; visibility: hidden; transition: all 0.3s ease; } .modal-overlay.active { opacity: 1; visibility: visible; }
     .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 500px; width: 90%; transform: scale(0.9); transition: transform 0.3s ease; } .modal-overlay.active .modal-content { transform: scale(1); } .modal-content.modal-lg { max-width: 600px; }
-    .stat-card { background: linear-gradient(135deg, var(--card) 0%, var(--bg-secondary) 100%); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+    .stat-card { background: linear-gradient(135deg, var(--card) 0%, var(--bg-secondary) 100%); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; transition: all 0.3s ease; }
     .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); } .stat-card.stat-green::before { background: var(--success); } .stat-card.stat-yellow::before { background: var(--warning); } .stat-card.stat-red::before { background: var(--danger); }
+    .stat-card .stat-number { transition: all 0.3s ease; }
+    .stat-card .stat-number.pulse { animation: pulse-glow 0.6s ease-out; }
     #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; } #qr-reader video { border-radius: 12px; } #qr-reader__scan_region { background: transparent !important; } #qr-reader__dashboard { display: none !important; }
     .scanner-frame { position: relative; width: 100%; max-width: 400px; margin: 0 auto; }
     .scanner-frame::before, .scanner-frame::after { content: ''; position: absolute; width: 40px; height: 40px; border: 3px solid var(--accent); z-index: 10; pointer-events: none; } .scanner-frame::before { top: 10px; left: 10px; border-right: none; border-bottom: none; } .scanner-frame::after { top: 10px; right: 10px; border-left: none; border-bottom: none; }
@@ -61,9 +65,13 @@
     .toast { padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; animation: fadeSlideUp 0.3s ease-out; display: flex; align-items: center; gap: 10px; min-width: 280px; max-width: 400px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
     .toast-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; } .toast-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #f87171; } .toast-info { background: rgba(250,204,21,0.15); border: 1px solid rgba(250,204,21,0.3); color: #facc15; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; } .status-dot.connected { background: var(--success); box-shadow: 0 0 6px var(--success); } .status-dot.disconnected { background: var(--danger); box-shadow: 0 0 6px var(--danger); } .status-dot.loading { background: var(--warning); animation: pulse-glow 1.5s infinite; }
-    .settings-panel { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; } .settings-panel.open { max-height: 300px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
     @media (max-width: 768px) { .hide-mobile { display: none; } th, td { padding: 10px 12px; font-size: 13px; } .modal-content { padding: 16px; } }
+    .loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .offline-badge { display: none; background: var(--danger); color: white; padding: 2px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; }
+    .offline-badge.show { display: inline-block; }
+    .last-updated { font-size: 10px; color: var(--muted); }
   </style>
 </head>
 <body class="bg-pattern grid-overlay">
@@ -76,7 +84,7 @@
           <svg class="w-8 h-8 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
         </div>
         <h1 class="text-2xl font-bold">Stock Opname</h1>
-        <p class="text-gray-500 text-sm mt-1">Silakan login untuk melanjutkan</p>
+        <p class="text-gray-500 text-sm mt-1">Real-time Inventory System</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
@@ -102,7 +110,7 @@
     </div>
   </div>
 
-  <!-- MAIN APP (Hidden by default) -->
+  <!-- MAIN APP -->
   <div id="mainApp" class="hidden">
     <div class="toast-container" id="toastContainer"></div>
     
@@ -111,45 +119,239 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3 animate-fade-up">
             <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center"><svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div>
-            <div><h1 class="text-lg font-bold">Stock Opname</h1><div class="flex items-center gap-2 text-xs"><span class="status-dot disconnected" id="statusDot"></span><span class="text-gray-500" id="statusText">Belum terhubung</span></div></div>
+            <div>
+              <h1 class="text-lg font-bold">Stock Opname</h1>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="status-dot disconnected" id="statusDot"></span>
+                <span class="text-gray-500" id="statusText">Menghubungkan...</span>
+                <span class="offline-badge" id="offlineBadge">OFFLINE</span>
+                <span class="last-updated" id="lastUpdated"></span>
+              </div>
+            </div>
           </div>
           <div class="flex items-center gap-2 animate-fade-up animate-delay-1">
-            <button onclick="refreshData()" class="btn btn-ghost" title="Refresh data"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
-            <button onclick="openScannerModal()" class="btn btn-primary"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h2M4 12h2m10 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg><span class="hide-mobile">Scan Barcode</span></button>
-            <button onclick="handleLogout()" class="btn btn-ghost" title="Logout"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></button>
+            <button onclick="forceRefresh()" class="btn btn-ghost" title="Refresh data" id="btnRefresh">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <button onclick="openScannerModal()" class="btn btn-primary">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h2M4 12h2m10 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+              <span class="hide-mobile">Scan Barcode</span>
+            </button>
+            <button onclick="handleLogout()" class="btn btn-ghost" title="Logout">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </button>
           </div>
         </div>
       </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-4 py-6">
+      <!-- Stats -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div class="stat-card animate-fade-up animate-delay-1"><p class="text-xs text-gray-500 mb-1">Total Items</p><p id="stat-total" class="text-2xl font-bold font-mono">0</p></div>
-        <div class="stat-card stat-green animate-fade-up animate-delay-1"><p class="text-xs text-gray-500 mb-1">Sudah Dihitung</p><p id="stat-counted" class="text-2xl font-bold font-mono text-green-400">0</p></div>
-        <div class="stat-card stat-yellow animate-fade-up animate-delay-2"><p class="text-xs text-gray-500 mb-1">Belum Dihitung</p><p id="stat-pending" class="text-2xl font-bold font-mono text-yellow-400">0</p></div>
-        <div class="stat-card stat-red animate-fade-up animate-delay-3"><p class="text-xs text-gray-500 mb-1">Ada Selisih</p><p id="stat-diff" class="text-2xl font-bold font-mono text-red-400">0</p></div>
+        <div class="stat-card animate-fade-up animate-delay-1">
+          <p class="text-xs text-gray-500 mb-1">Total Items</p>
+          <p id="stat-total" class="text-2xl font-bold font-mono stat-number">0</p>
+        </div>
+        <div class="stat-card stat-green animate-fade-up animate-delay-1">
+          <p class="text-xs text-gray-500 mb-1">Sudah Dihitung</p>
+          <p id="stat-counted" class="text-2xl font-bold font-mono text-green-400 stat-number">0</p>
+        </div>
+        <div class="stat-card stat-yellow animate-fade-up animate-delay-2">
+          <p class="text-xs text-gray-500 mb-1">Belum Dihitung</p>
+          <p id="stat-pending" class="text-2xl font-bold font-mono text-yellow-400 stat-number">0</p>
+        </div>
+        <div class="stat-card stat-red animate-fade-up animate-delay-3">
+          <p class="text-xs text-gray-500 mb-1">Ada Selisih</p>
+          <p id="stat-diff" class="text-2xl font-bold font-mono text-red-400 stat-number">0</p>
+        </div>
       </div>
 
-      <div class="card mb-6 animate-fade-up animate-delay-2"><div class="flex flex-wrap items-center gap-4"><div class="flex-1 min-w-[200px]"><label class="drop-zone block" id="dropZone"><input type="file" id="fileInput" accept=".xlsx,.xls" class="hidden"><svg class="w-8 h-8 mx-auto mb-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg><p class="text-sm text-gray-400">Drop Excel file atau klik untuk upload</p><p class="text-xs text-gray-600 mt-1">Format: NO, PART, DESKRIPSI PART, QTY, QTY ALLOC</p></label></div><div class="flex flex-wrap gap-2"><button onclick="downloadExcel()" class="btn btn-secondary" id="btnDownloadExcel" disabled><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Export Excel</button><button onclick="downloadPDF()" class="btn btn-secondary" id="btnDownloadPDF" disabled><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg> Export PDF</button><button onclick="clearLocalData()" class="btn btn-danger" id="btnClear" disabled><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Clear</button></div></div></div>
+      <!-- Upload & Export -->
+      <div class="card mb-6 animate-fade-up animate-delay-2">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex-1 min-w-[200px]">
+            <label class="drop-zone block" id="dropZone">
+              <input type="file" id="fileInput" accept=".xlsx,.xls" class="hidden">
+              <svg class="w-8 h-8 mx-auto mb-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <p class="text-sm text-gray-400">Drop Excel file atau klik untuk upload</p>
+              <p class="text-xs text-gray-600 mt-1">Format: NO, PART, DESKRIPSI PART, QTY, QTY ALLOC</p>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadExcel()" class="btn btn-secondary" id="btnDownloadExcel" disabled>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Export Excel
+            </button>
+            <button onclick="downloadPDF()" class="btn btn-secondary" id="btnDownloadPDF" disabled>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              Export PDF
+            </button>
+            <button onclick="resetAllFisik()" class="btn btn-danger" id="btnReset" disabled>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              Reset Fisik
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <div class="mb-4 animate-fade-up animate-delay-3"><div class="relative"><svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><input type="text" id="searchInput" class="input pl-10" placeholder="Cari berdasarkan No, Part, atau Deskripsi..." oninput="filterData()"><button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-700 rounded transition-colors text-gray-500 hover:text-gray-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div></div>
+      <!-- Search -->
+      <div class="mb-4 animate-fade-up animate-delay-3">
+        <div class="relative">
+          <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="searchInput" class="input pl-10" placeholder="Cari berdasarkan No, Part, atau Deskripsi..." oninput="filterData()">
+          <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-700 rounded transition-colors text-gray-500 hover:text-gray-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
 
+      <!-- Table -->
       <div class="table-container animate-fade-up animate-delay-3" id="tableWrapper" style="max-height: 65vh; overflow-y: auto;">
         <table>
-          <thead><tr><th>NO</th><th>PART</th><th>DESKRIPSI PART</th><th class="text-right">QTY</th><th class="text-right">QTY ALLOC</th><th class="text-right">AVAILABLE</th><th class="text-right">FISIK</th><th class="text-right">SELISIH</th><th class="text-center">AKSI</th></tr></thead>
-          <tbody id="tableBody"><tr><td colspan="9" class="text-center py-12"><svg class="w-12 h-12 mx-auto mb-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p class="text-gray-500">Belum ada data</p></td></tr></tbody>
+          <thead><tr>
+            <th>NO</th><th>PART</th><th>DESKRIPSI PART</th>
+            <th class="text-right">QTY</th><th class="text-right">QTY ALLOC</th>
+            <th class="text-right">AVAILABLE</th><th class="text-right">FISIK</th>
+            <th class="text-right">SELISIH</th><th class="text-center">AKSI</th>
+          </tr></thead>
+          <tbody id="tableBody">
+            <tr><td colspan="9" class="text-center py-12">
+              <div class="loading-spinner mx-auto mb-3"></div>
+              <p class="text-gray-500">Memuat data...</p>
+            </td></tr>
+          </tbody>
         </table>
       </div>
 
-      <div class="mt-6 p-4 rounded-lg" style="background: var(--accent-dim); border: 1px solid rgba(250,204,21,0.3);"><div class="flex items-start gap-3"><svg class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><div class="text-sm"><p class="text-yellow-400 font-medium mb-1">Info</p><ol class="text-gray-400 space-y-1 list-decimal list-inside"><li>Upload Excel atau klik Refresh untuk ambil data dari Firebase</li><li>Setiap berhasil scan, FISIK dan SELISIH otomatis tersinkron ke Firebase</li></ol></div></div></div>
+      <div class="mt-6 p-4 rounded-lg" style="background: var(--accent-dim); border: 1px solid rgba(250,204,21,0.3);">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div class="text-sm">
+            <p class="text-yellow-400 font-medium mb-1">Real-time Sync</p>
+            <ol class="text-gray-400 space-y-1 list-decimal list-inside">
+              <li>Data otomatis tersinkron real-time dari Firebase</li>
+              <li>Setiap perubahan langsung terlihat tanpa refresh</li>
+              <li>Upload Excel akan langsung mengupdate database</li>
+            </ol>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
   <!-- Scanner Modal -->
-  <div class="modal-overlay" id="scannerModal"><div class="modal-content modal-lg"><div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold">Scan Barcode</h3><div class="flex items-center gap-2"><div class="flex items-center gap-2 px-3 py-1 rounded-lg" style="background: var(--bg-secondary);"><button onclick="toggleMute()" id="muteBtn" class="p-1 hover:text-yellow-400 transition-colors"><svg id="volumeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg></button><input type="range" id="volumeSlider" class="volume-slider w-16" min="0" max="100" value="70" oninput="updateVolume()"></div><button onclick="closeScannerModal()" class="p-2 hover:bg-gray-800 rounded-lg transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div></div><div class="flex gap-2 mb-4"><button onclick="switchTab('camera')" id="tabCamera" class="btn btn-primary flex-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg> Kamera</button><button onclick="switchTab('manual')" id="tabManual" class="btn btn-secondary flex-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Manual</button></div><div id="cameraTab" class="mb-4"><div class="scanner-frame scanner-frame-bottom relative bg-gray-900 rounded-xl overflow-hidden"><div id="qr-reader"></div><div id="scanSuccess" class="scan-success hidden"><svg class="w-16 h-16 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div><div id="cooldownOverlay" class="cooldown-overlay hidden"><div class="cooldown-timer"><svg width="80" height="80" viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="progress" id="cooldownCircle" cx="40" cy="40" r="36"/></svg><div class="cooldown-number" id="cooldownNumber">3</div></div></div></div><div class="mt-3 text-center"><p class="text-sm text-gray-400">Arahkan kamera ke barcode</p></div></div><div id="manualTab" class="hidden mb-4"><div class="mb-4"><label class="block text-sm text-gray-400 mb-2">Input Manual / Barcode Scanner</label><input type="text" id="barcodeInput" class="input font-mono" placeholder="Scan atau ketik Part Number..."></div><div class="mb-4"><label class="block text-sm text-gray-400 mb-2">QTY Fisik</label><input type="number" id="qtyInputManual" class="input font-mono" placeholder="0" min="0"></div><div id="scanResultManual" class="hidden mb-4 p-3 rounded-lg bg-gray-800"><p class="text-sm text-gray-400">Item ditemukan:</p><p id="scanResultTextManual" class="font-medium"></p></div><button onclick="processManualInput()" class="btn btn-primary w-full"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Update Fisik</button></div><div id="scanResult" class="hidden p-3 rounded-lg bg-gray-800 mb-4"><p class="text-sm text-gray-400">Item terdeteksi:</p><p id="scanResultText" class="font-medium text-green-400"></p></div><button onclick="closeScannerModal()" class="btn btn-secondary w-full mt-2">Tutup</button></div></div>
+  <div class="modal-overlay" id="scannerModal">
+    <div class="modal-content modal-lg">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Scan Barcode</h3>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 px-3 py-1 rounded-lg" style="background: var(--bg-secondary);">
+            <button onclick="toggleMute()" id="muteBtn" class="p-1 hover:text-yellow-400 transition-colors">
+              <svg id="volumeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+            <input type="range" id="volumeSlider" class="volume-slider w-16" min="0" max="100" value="70" oninput="updateVolume()">
+          </div>
+          <button onclick="closeScannerModal()" class="p-2 hover:bg-gray-800 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="flex gap-2 mb-4">
+        <button onclick="switchTab('camera')" id="tabCamera" class="btn btn-primary flex-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Kamera
+        </button>
+        <button onclick="switchTab('manual')" id="tabManual" class="btn btn-secondary flex-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Manual
+        </button>
+      </div>
+      
+      <div id="cameraTab" class="mb-4">
+        <div class="scanner-frame scanner-frame-bottom relative bg-gray-900 rounded-xl overflow-hidden">
+          <div id="qr-reader"></div>
+          <div id="scanSuccess" class="scan-success hidden">
+            <svg class="w-16 h-16 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div id="cooldownOverlay" class="cooldown-overlay hidden">
+            <div class="cooldown-timer">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle class="bg" cx="40" cy="40" r="36"/>
+                <circle class="progress" id="cooldownCircle" cx="40" cy="40" r="36"/>
+              </svg>
+              <div class="cooldown-number" id="cooldownNumber">3</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 text-center"><p class="text-sm text-gray-400">Arahkan kamera ke barcode</p></div>
+      </div>
+      
+      <div id="manualTab" class="hidden mb-4">
+        <div class="mb-4">
+          <label class="block text-sm text-gray-400 mb-2">Input Manual / Barcode Scanner</label>
+          <input type="text" id="barcodeInput" class="input font-mono" placeholder="Scan atau ketik Part Number...">
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm text-gray-400 mb-2">QTY Fisik</label>
+          <input type="number" id="qtyInputManual" class="input font-mono" placeholder="0" min="0">
+        </div>
+        <div id="scanResultManual" class="hidden mb-4 p-3 rounded-lg bg-gray-800">
+          <p class="text-sm text-gray-400">Item ditemukan:</p>
+          <p id="scanResultTextManual" class="font-medium"></p>
+        </div>
+        <button onclick="processManualInput()" class="btn btn-primary w-full">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Update Fisik
+        </button>
+      </div>
+      
+      <div id="scanResult" class="hidden p-3 rounded-lg bg-gray-800 mb-4">
+        <p class="text-sm text-gray-400">Item terdeteksi:</p>
+        <p id="scanResultText" class="font-medium text-green-400"></p>
+      </div>
+      
+      <button onclick="closeScannerModal()" class="btn btn-secondary w-full mt-2">Tutup</button>
+    </div>
+  </div>
 
   <!-- Edit Modal -->
-  <div class="modal-overlay" id="editModal"><div class="modal-content"><div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold">Edit Fisik</h3><button onclick="closeEditModal()" class="p-2 hover:bg-gray-800 rounded-lg transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div><div class="mb-4"><p class="text-sm text-gray-400 mb-1">Part Number</p><p id="editPart" class="font-mono font-bold text-lg"></p></div><div class="mb-4"><p class="text-sm text-gray-400 mb-1">Deskripsi</p><p id="editDesc" class="text-gray-300"></p></div><div class="grid grid-cols-3 gap-4 mb-4"><div><p class="text-sm text-gray-400 mb-1">QTY</p><p id="editQty" class="font-mono font-bold text-xl"></p></div><div><p class="text-sm text-gray-400 mb-1">QTY Alloc</p><p id="editQtyAlloc" class="font-mono font-bold text-xl"></p></div><div><p class="text-sm text-gray-400 mb-1">Available</p><p id="editAvailable" class="font-mono font-bold text-xl text-yellow-400"></p></div></div><div class="mb-4"><label class="text-sm text-gray-400 mb-1 block">Fisik</label><input type="number" id="editQtyFisik" class="input font-mono text-lg" min="0"></div><input type="hidden" id="editIndex"><input type="hidden" id="editDocId"><div class="flex gap-2"><button onclick="saveEdit()" class="btn btn-primary flex-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Simpan</button><button onclick="closeEditModal()" class="btn btn-secondary">Batal</button></div></div></div>
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Edit Fisik</h3>
+        <button onclick="closeEditModal()" class="p-2 hover:bg-gray-800 rounded-lg transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mb-4">
+        <p class="text-sm text-gray-400 mb-1">Part Number</p>
+        <p id="editPart" class="font-mono font-bold text-lg"></p>
+      </div>
+      <div class="mb-4">
+        <p class="text-sm text-gray-400 mb-1">Deskripsi</p>
+        <p id="editDesc" class="text-gray-300"></p>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-4">
+        <div><p class="text-sm text-gray-400 mb-1">QTY</p><p id="editQty" class="font-mono font-bold text-xl"></p></div>
+        <div><p class="text-sm text-gray-400 mb-1">QTY Alloc</p><p id="editQtyAlloc" class="font-mono font-bold text-xl"></p></div>
+        <div><p class="text-sm text-gray-400 mb-1">Available</p><p id="editAvailable" class="font-mono font-bold text-xl text-yellow-400"></p></div>
+      </div>
+      <div class="mb-4">
+        <label class="text-sm text-gray-400 mb-1 block">Fisik</label>
+        <input type="number" id="editQtyFisik" class="input font-mono text-lg" min="0">
+      </div>
+      <input type="hidden" id="editIndex">
+      <input type="hidden" id="editDocId">
+      <div class="flex gap-2">
+        <button onclick="saveEdit()" class="btn btn-primary flex-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Simpan
+        </button>
+        <button onclick="closeEditModal()" class="btn btn-secondary">Batal</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =============================================
@@ -167,39 +369,51 @@
     // Initialize Firebase
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    
+    // Enable offline persistence for instant response
+    db.enablePersistence({ synchronizeTabs: true })
+      .then(() => console.log('Offline persistence enabled'))
+      .catch(err => console.warn('Persistence error:', err));
 
     // =============================================
-    // STATE & CREDENTIALS
+    // STATE
     // =============================================
     const VALID_USERNAME = 'admin';
     const VALID_PASSWORD = 'admin123';
 
-    let stockData = []; 
-    let filteredData = []; 
-    let html5QrCode = null; 
-    let isScanning = false; 
-    let cooldownActive = false; 
-    let cooldownInterval = null; 
-    let audioContext = null; 
-    let isMuted = false; 
+    let stockData = [];
+    let filteredData = [];
+    let dataMap = new Map(); // Fast lookup by ID
+    let html5QrCode = null;
+    let isScanning = false;
+    let cooldownActive = false;
+    let cooldownInterval = null;
+    let audioContext = null;
+    let isMuted = false;
     let volume = 0.7;
     let isFirebaseConnected = false;
-    let isSyncing = false;
-    
-    document.addEventListener('DOMContentLoaded', () => { 
-      checkLoginStatus();
-      setupFileUpload(); 
-      setupManualInput(); 
-      initAudio(); 
-      loadVolumePreferences(); 
-      // Auto-connect to Firebase after login
-      if (localStorage.getItem('stockOpnameLoggedIn') === 'true') {
-        connectToFirebase();
-      }
-    });
+    let isInitialLoad = true;
+    let lastUpdateTime = null;
+    let unsubscribeSnapshot = null;
 
     // =============================================
-    // AUTHENTICATION SYSTEM
+    // DOM REFS
+    // =============================================
+    const $ = id => document.getElementById(id);
+    const statTotal = $('stat-total');
+    const statCounted = $('stat-counted');
+    const statPending = $('stat-pending');
+    const statDiff = $('stat-diff');
+    const tableBody = $('tableBody');
+    const searchInput = $('searchInput');
+    const statusDot = $('statusDot');
+    const statusText = $('statusText');
+    const offlineBadge = $('offlineBadge');
+    const lastUpdated = $('lastUpdated');
+    const btnRefresh = $('btnRefresh');
+
+    // =============================================
+    // AUTHENTICATION
     // =============================================
     function checkLoginStatus() {
       const isLogged = localStorage.getItem('stockOpnameLoggedIn');
@@ -212,127 +426,131 @@
 
     function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('loginUsername').value;
-      const password = document.getElementById('loginPassword').value;
+      const username = $('loginUsername').value;
+      const password = $('loginPassword').value;
 
       if (username === VALID_USERNAME && password === VALID_PASSWORD) {
         localStorage.setItem('stockOpnameLoggedIn', 'true');
         showApp();
         connectToFirebase();
       } else {
-        document.getElementById('loginError').classList.remove('hidden');
-        setTimeout(() => document.getElementById('loginError').classList.add('hidden'), 3000);
+        $('loginError').classList.remove('hidden');
+        setTimeout(() => $('loginError').classList.add('hidden'), 3000);
       }
     }
 
     function handleLogout() {
       if (!confirm('Yakin ingin logout?')) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
       localStorage.removeItem('stockOpnameLoggedIn');
       showLogin();
     }
 
     function showApp() {
-      document.getElementById('loginPage').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
+      $('loginPage').classList.add('hidden');
+      $('mainApp').classList.remove('hidden');
     }
 
     function showLogin() {
-      document.getElementById('loginPage').classList.remove('hidden');
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('loginUsername').value = '';
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginError').classList.add('hidden');
+      $('loginPage').classList.remove('hidden');
+      $('mainApp').classList.add('hidden');
+      $('loginUsername').value = '';
+      $('loginPassword').value = '';
+      $('loginError').classList.add('hidden');
     }
 
     // =============================================
-    // FIREBASE CONNECTION
+    // FIREBASE REAL-TIME LISTENER
     // =============================================
     function connectToFirebase() {
-      updateConnectionStatus('loading', 'Menghubungkan ke Firebase...');
-      // Test connection by trying to read from Firestore
-      db.collection('stock_items').limit(1).get()
-        .then(() => {
-          isFirebaseConnected = true;
-          updateConnectionStatus('connected', 'Terhubung ke Firebase');
-          // Auto-load data
-          refreshData();
-        })
-        .catch((error) => {
-          console.error('Firebase connection error:', error);
-          isFirebaseConnected = false;
-          updateConnectionStatus('disconnected', 'Gagal terhubung ke Firebase');
-          showToast('Gagal terhubung ke Firebase: ' + error.message, 'error');
-        });
+      updateConnectionStatus('loading', 'Menghubungkan...');
+      
+      // Set up real-time listener
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+      }
+      
+      unsubscribeSnapshot = db.collection('stock_items')
+        .orderBy('no', 'asc')
+        .onSnapshot(
+          (snapshot) => {
+            isFirebaseConnected = true;
+            updateConnectionStatus('connected', 'Real-time');
+            offlineBadge.classList.remove('show');
+            
+            // Process changes
+            const newData = [];
+            const newMap = new Map();
+            
+            snapshot.forEach(doc => {
+              const data = doc.data();
+              const item = {
+                id: doc.id,
+                no: data.no || 0,
+                part: data.part || '',
+                deskripsi: data.deskripsi || '',
+                qty: data.qty || 0,
+                qtyAlloc: data.qtyAlloc || 0,
+                available: (data.qty || 0) - (data.qtyAlloc || 0),
+                fisik: data.fisik !== undefined && data.fisik !== null ? data.fisik : null,
+                selisih: data.selisih !== undefined && data.selisih !== null ? data.selisih : null
+              };
+              newData.push(item);
+              newMap.set(doc.id, item);
+            });
+            
+            // Update state
+            stockData = newData;
+            dataMap = newMap;
+            filteredData = [...stockData];
+            
+            // Render
+            renderTable();
+            updateStats();
+            updateButtons(true);
+            
+            lastUpdateTime = new Date();
+            updateLastUpdated();
+            
+            if (isInitialLoad) {
+              isInitialLoad = false;
+              showToast(`${stockData.length} item dimuat real-time`, 'success');
+            }
+          },
+          (error) => {
+            console.error('Firestore listener error:', error);
+            isFirebaseConnected = false;
+            updateConnectionStatus('disconnected', 'Offline mode');
+            offlineBadge.classList.add('show');
+            showToast('Koneksi Firebase terputus', 'error');
+          }
+        );
     }
 
-    function updateConnectionStatus(status, text) {
-      document.getElementById('statusDot').className = 'status-dot ' + status;
-      document.getElementById('statusText').textContent = text;
+    function updateLastUpdated() {
+      if (lastUpdateTime) {
+        const now = new Date();
+        const diff = Math.floor((now - lastUpdateTime) / 1000);
+        if (diff < 60) {
+          lastUpdated.textContent = `Update ${diff}s ago`;
+        } else {
+          lastUpdated.textContent = `Update ${Math.floor(diff/60)}m ago`;
+        }
+      }
     }
+
+    // Update last updated every 30 seconds
+    setInterval(updateLastUpdated, 30000);
 
     // =============================================
-    // FIREBASE CRUD OPERATIONS
+    // CRUD OPERATIONS (Optimized)
     // =============================================
     
-    // Read all data from Firestore
-    async function refreshData() {
-      if (!isFirebaseConnected) {
-        showToast('Tidak terhubung ke Firebase', 'error');
-        return;
-      }
-      
-      updateConnectionStatus('loading', 'Memuat data...');
-      
-      try {
-        const snapshot = await db.collection('stock_items')
-          .orderBy('no', 'asc')
-          .get();
-        
-        if (snapshot.empty) {
-          stockData = [];
-          filteredData = [];
-          renderTable();
-          updateStats();
-          updateButtons(false);
-          updateConnectionStatus('connected', 'Terhubung — 0 items');
-          showToast('Tidak ada data di Firebase', 'info');
-          return;
-        }
-        
-        stockData = [];
-        snapshot.forEach(doc => {
-          const data = doc.data();
-          stockData.push({
-            id: doc.id,
-            no: data.no || 0,
-            part: data.part || '',
-            deskripsi: data.deskripsi || '',
-            qty: data.qty || 0,
-            qtyAlloc: data.qtyAlloc || 0,
-            available: (data.qty || 0) - (data.qtyAlloc || 0),
-            fisik: data.fisik !== undefined && data.fisik !== null ? data.fisik : null,
-            selisih: data.selisih !== undefined && data.selisih !== null ? data.selisih : null
-          });
-        });
-        
-        filteredData = [...stockData];
-        renderTable();
-        updateStats();
-        updateButtons(true);
-        updateConnectionStatus('connected', 'Terhubung — ' + stockData.length + ' items');
-        showToast(`${stockData.length} item dimuat dari Firebase`, 'success');
-        
-      } catch (error) {
-        console.error('Error loading data:', error);
-        updateConnectionStatus('disconnected', 'Gagal memuat data');
-        showToast('Gagal memuat data: ' + error.message, 'error');
-      }
-    }
-
-    // Update fisik value in Firestore
     async function updateFisikFirebase(docId, fisik, selisih) {
-      if (!isFirebaseConnected || !docId) return;
-      
+      if (!docId) return false;
       try {
         await db.collection('stock_items').doc(docId).update({
           fisik: fisik,
@@ -341,71 +559,77 @@
         });
         return true;
       } catch (error) {
-        console.error('Error updating Firestore:', error);
-        showToast('Gagal menyimpan ke Firebase: ' + error.message, 'error');
-        return false;
+        console.error('Update error:', error);
+        // Try with retry
+        try {
+          await db.collection('stock_items').doc(docId).update({
+            fisik: fisik,
+            selisih: selisih
+          });
+          return true;
+        } catch (retryError) {
+          console.error('Retry update error:', retryError);
+          showToast('Gagal menyimpan ke Firebase', 'error');
+          return false;
+        }
       }
     }
 
-    // Import data to Firestore
     async function importToFirebase(data) {
-      if (!isFirebaseConnected) {
-        showToast('Tidak terhubung ke Firebase', 'error');
-        return false;
-      }
+      if (!data.length) return false;
       
-      if (isSyncing) return false;
-      isSyncing = true;
       showToast('Mengupload ke Firebase...', 'info');
       
       try {
+        // Batch write for better performance
+        const batch = db.batch();
+        
         // First, clear existing data
         const snapshot = await db.collection('stock_items').get();
-        const batch = db.batch();
         snapshot.forEach(doc => {
           batch.delete(doc.ref);
         });
         await batch.commit();
         
-        // Then import new data
-        const importBatch = db.batch();
-        data.forEach((item, index) => {
-          const docRef = db.collection('stock_items').doc();
-          importBatch.set(docRef, {
-            no: item.no,
-            part: item.part,
-            deskripsi: item.deskripsi,
-            qty: item.qty,
-            qtyAlloc: item.qtyAlloc,
-            fisik: item.fisik !== undefined ? item.fisik : null,
-            selisih: item.selisih !== undefined ? item.selisih : null,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        // Then import new data in chunks for better performance
+        const chunkSize = 100;
+        for (let i = 0; i < data.length; i += chunkSize) {
+          const chunk = data.slice(i, i + chunkSize);
+          const chunkBatch = db.batch();
+          chunk.forEach(item => {
+            const docRef = db.collection('stock_items').doc();
+            chunkBatch.set(docRef, {
+              no: item.no,
+              part: item.part,
+              deskripsi: item.deskripsi,
+              qty: item.qty,
+              qtyAlloc: item.qtyAlloc,
+              fisik: null,
+              selisih: null,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
           });
-        });
-        await importBatch.commit();
+          await chunkBatch.commit();
+        }
         
-        isSyncing = false;
         showToast(`${data.length} item berhasil diupload`, 'success');
-        await refreshData();
         return true;
         
       } catch (error) {
         console.error('Import error:', error);
-        isSyncing = false;
         showToast('Gagal upload: ' + error.message, 'error');
         return false;
       }
     }
 
-    // Reset fisik values
-    async function resetFisikFirebase() {
+    async function resetAllFisik() {
       if (!isFirebaseConnected) {
         showToast('Tidak terhubung ke Firebase', 'error');
         return;
       }
       
-      if (!confirm('Reset FISIK & SELISIH di Firebase?')) return;
+      if (!confirm('Reset semua nilai FISIK & SELISIH?')) return;
       
       try {
         const snapshot = await db.collection('stock_items').get();
@@ -418,8 +642,7 @@
           });
         });
         await batch.commit();
-        showToast('Berhasil direset', 'success');
-        await refreshData();
+        showToast('Semua nilai berhasil direset', 'success');
       } catch (error) {
         console.error('Reset error:', error);
         showToast('Gagal reset: ' + error.message, 'error');
@@ -427,364 +650,727 @@
     }
 
     // =============================================
-    // AUDIO
+    // UI UPDATE FUNCTIONS (Optimized)
     // =============================================
-    function initAudio() { try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } 
-    function resumeAudio() { if (audioContext && audioContext.state === 'suspended') audioContext.resume(); }
-    function playBeep(freq = 880, dur = 150, type = 'sine') { if (!audioContext || isMuted) return; resumeAudio(); const o = audioContext.createOscillator(), g = audioContext.createGain(); o.connect(g); g.connect(audioContext.destination); o.frequency.value = freq; o.type = type; g.gain.setValueAtTime(0, audioContext.currentTime); g.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01); g.gain.linearRampToValueAtTime(volume, audioContext.currentTime + dur / 1000); g.gain.linearRampToValueAtTime(0, audioContext.currentTime + dur / 1000 + 0.05); o.start(audioContext.currentTime); o.stop(audioContext.currentTime + dur / 1000 + 0.05); }
-    function playSuccessBeep() { if (!audioContext || isMuted) return; resumeAudio(); playBeep(1200, 100); setTimeout(() => playBeep(1000, 100), 120); } 
-    function playErrorBeep() { if (!audioContext || isMuted) return; resumeAudio(); playBeep(300, 300, 'square'); }
-    function toggleMute() { isMuted = !isMuted; updateVolumeIcon(); localStorage.setItem('scannerMuted', isMuted); } 
-    function updateVolume() { volume = document.getElementById('volumeSlider').value / 100; isMuted = volume === 0; updateVolumeIcon(); localStorage.setItem('scannerVolume', volume); }
-    function updateVolumeIcon() { const icon = document.getElementById('volumeIcon'), slider = document.getElementById('volumeSlider'); if (isMuted || volume === 0) { icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>'; slider.value = 0; } else { icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>'; slider.value = volume * 100; } }
-    function loadVolumePreferences() { const sv = localStorage.getItem('scannerVolume'), sm = localStorage.getItem('scannerMuted'); if (sv !== null) { volume = parseFloat(sv); document.getElementById('volumeSlider').value = volume * 100; } if (sm !== null) isMuted = sm === 'true'; updateVolumeIcon(); }
-
-    // =============================================
-    // TOAST
-    // =============================================
-    function showToast(msg, type = 'info') { const c = document.getElementById('toastContainer'), t = document.createElement('div'); t.className = `toast toast-${type}`; const icons = { success: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>', error: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>', info: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' }; t.innerHTML = `${icons[type] || icons.info}<span>${msg}</span>`; c.appendChild(t); setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(100%)'; t.style.transition = 'all 0.3s ease'; setTimeout(() => t.remove(), 300); }, 3500); }
-
-    // =============================================
-    // FILE UPLOAD & TABLE
-    // =============================================
-    function setupFileUpload() { const dz = document.getElementById('dropZone'), fi = document.getElementById('fileInput'); dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); }); dz.addEventListener('dragleave', () => dz.classList.remove('dragover')); dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); }); fi.addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); }); }
     
-    function processFile(file) { 
-      const reader = new FileReader(); 
-      reader.onload = async e => { 
-        try { 
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' }); 
-          const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }); 
-          const data = []; 
-          for (let i = 1; i < json.length; i++) { 
-            const r = json[i]; 
-            if (r && r[0] !== undefined && r[0] !== '') { 
-              const qty = Number(r[3]) || 0, qtyAlloc = Number(r[4]) || 0; 
-              data.push({ 
-                no: Number(r[0]) || i, 
-                part: String(r[1] || '').trim(), 
-                deskripsi: String(r[2] || '').trim(), 
-                qty, 
-                qtyAlloc, 
-                available: qty - qtyAlloc, 
-                fisik: null, 
-                selisih: null 
-              }); 
-            } 
-          } 
-          if (!data.length) { showToast('Tidak ada data valid', 'error'); return; } 
-          
-          // Import to Firebase
-          await importToFirebase(data);
-          
-        } catch (err) { 
-          console.error(err); 
-          showToast('Gagal membaca Excel', 'error'); 
-        } 
-      }; 
-      reader.readAsArrayBuffer(file); 
-    }
-
-    function renderTable() { 
-      const tbody = document.getElementById('tableBody'); 
-      if (!filteredData.length) { 
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-12"><svg class="w-12 h-12 mx-auto mb-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p class="text-gray-500">${stockData.length ? 'Tidak ada hasil' : 'Belum ada data'}</p></td></tr>`; 
-        return; 
-      } 
-      tbody.innerHTML = filteredData.map((item, idx) => { 
-        const realIdx = stockData.findIndex(d => d.id === item.id); 
-        const fisikText = item.fisik !== null ? item.fisik : '-'; 
-        let selisihText = '-', sClass = 'selisih-zero'; 
-        if (item.selisih !== null) { 
-          const s = item.selisih; 
-          if (s > 0) { sClass = 'selisih-positive'; selisihText = `+${s}`; } 
-          else if (s < 0) { sClass = 'selisih-negative'; selisihText = String(s); } 
-          else { selisihText = '0'; } 
-        } 
-        return `<tr id="row-${realIdx}"><td class="font-mono">${item.no}</td><td class="font-mono font-medium">${esc(item.part)}</td><td>${esc(item.deskripsi)}</td><td class="text-right font-mono">${item.qty}</td><td class="text-right font-mono">${item.qtyAlloc}</td><td class="text-right font-mono font-bold text-yellow-400">${item.available}</td><td class="text-right font-mono">${fisikText}</td><td class="text-right font-mono ${sClass}">${selisihText}</td><td class="text-center"><button onclick="openEditModal(${realIdx})" class="p-2 hover:bg-gray-700 rounded-lg transition-colors" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></td></tr>`; 
-      }).join(''); 
-    }
-    
-    function scrollToRow(idx) { requestAnimationFrame(() => { const r = document.getElementById(`row-${idx}`); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
-    function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-    
-    function updateStats() { 
-      const t = stockData.length, c = stockData.filter(i => i.fisik !== null).length; 
-      document.getElementById('stat-total').textContent = t; 
-      document.getElementById('stat-counted').textContent = c; 
-      document.getElementById('stat-pending').textContent = t - c; 
-      document.getElementById('stat-diff').textContent = stockData.filter(i => i.selisih !== null && i.selisih !== 0).length; 
-    }
-    
-    function updateButtons(has) { 
-      document.getElementById('btnDownloadExcel').disabled = !has; 
-      document.getElementById('btnDownloadPDF').disabled = !has; 
-      document.getElementById('btnClear').disabled = !has; 
-    }
-    
-    function filterData() { 
-      const q = document.getElementById('searchInput').value.toLowerCase().trim(); 
-      filteredData = !q ? [...stockData] : stockData.filter(i => i.no.toString().includes(q) || i.part.toLowerCase().includes(q) || i.deskripsi.toLowerCase().includes(q)); 
-      renderTable(); 
-    }
-    
-    function clearSearch() { document.getElementById('searchInput').value = ''; filterData(); } 
-    function highlightSearchInput() { const e = document.getElementById('searchInput'); e.classList.add('input-highlight'); setTimeout(() => e.classList.remove('input-highlight'), 1000); }
-
-    // =============================================
-    // SCANNER & MANUAL INPUT
-    // =============================================
-    function switchTab(tab) { 
-      const ct = document.getElementById('cameraTab'), mt = document.getElementById('manualTab'), tc = document.getElementById('tabCamera'), tm = document.getElementById('tabManual'); 
-      if (tab === 'camera') { 
-        ct.classList.remove('hidden'); mt.classList.add('hidden'); tc.className = 'btn btn-primary flex-1'; tm.className = 'btn btn-secondary flex-1'; startCamera(); 
-      } else { 
-        ct.classList.add('hidden'); mt.classList.remove('hidden'); tc.className = 'btn btn-secondary flex-1'; tm.className = 'btn btn-primary flex-1'; stopCamera(); setTimeout(() => document.getElementById('barcodeInput').focus(), 100); 
-      } 
-    }
-    
-    function openScannerModal() { 
-      document.getElementById('scannerModal').classList.add('active'); 
-      document.getElementById('scanResult').classList.add('hidden'); 
-      loadVolumePreferences(); 
-      switchTab('camera'); 
-    } 
-    
-    function closeScannerModal() { 
-      document.getElementById('scannerModal').classList.remove('active'); 
-      stopCamera(); 
-      clearCooldown(); 
-    }
-    
-    async function startCamera() { 
-      if (html5QrCode && isScanning) return; 
-      try { 
-        html5QrCode = new Html5Qrcode("qr-reader"); 
-        await html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: (vw, vh) => ({ width: Math.floor(Math.min(vw, vh) * 0.7), height: Math.floor(Math.min(vw, vh) * 0.7) }), aspectRatio: 1.0 }, onScanSuccess, () => {}); 
-        isScanning = true; 
-      } catch { 
-        showToast("Gagal mengakses kamera", "error"); 
-        switchTab('manual'); 
-      } 
-    }
-    
-    async function stopCamera() { 
-      if (html5QrCode && isScanning) { 
-        try { await html5QrCode.stop(); html5QrCode.clear(); } catch {} 
-        isScanning = false; 
-      } 
-    }
-
-    async function onScanSuccess(decodedText) { 
-      if (cooldownActive) return; 
-      const pn = decodedText.trim(); 
-      const idx = stockData.findIndex(i => i.part.toLowerCase() === pn.toLowerCase()); 
-      if (idx === -1) { 
-        playErrorBeep(); 
-        document.getElementById('scanResult').classList.remove('hidden'); 
-        document.getElementById('scanResultText').textContent = `Part "${pn}" tidak ditemukan`; 
-        document.getElementById('scanResultText').className = 'font-medium text-red-400'; 
-        startCooldown(); 
-        return; 
-      } 
-      
-      playSuccessBeep(); 
-      const newFisik = (stockData[idx].fisik || 0) + 1; 
-      const newSelisih = newFisik - stockData[idx].available; 
-      stockData[idx].fisik = newFisik; 
-      stockData[idx].selisih = newSelisih; 
-      
-      // Update Firebase
-      if (stockData[idx].id) {
-        await updateFisikFirebase(stockData[idx].id, newFisik, newSelisih);
+    function renderTable() {
+      const data = filteredData;
+      if (!data.length) {
+        tableBody.innerHTML = `<tr><td colspan="9" class="text-center py-12">
+          <p class="text-gray-500">${stockData.length ? 'Tidak ada hasil' : 'Belum ada data'}</p>
+        </td></tr>`;
+        return;
       }
       
-      document.getElementById('scanSuccess').classList.remove('hidden'); 
-      setTimeout(() => document.getElementById('scanSuccess').classList.add('hidden'), 500); 
-      document.getElementById('scanResult').classList.remove('hidden'); 
-      document.getElementById('scanResultText').textContent = `${stockData[idx].part} - Fisik: ${newFisik} | Selisih: ${newSelisih > 0 ? '+' : ''}${newSelisih}`; 
-      document.getElementById('scanResultText').className = 'font-medium text-green-400'; 
-      document.getElementById('searchInput').value = pn; 
-      highlightSearchInput(); 
-      filterData(); 
-      updateStats(); 
-      const row = document.getElementById(`row-${idx}`); 
-      if (row) { row.classList.add('highlight'); scrollToRow(idx); } 
-      startCooldown(); 
-    }
-    
-    function startCooldown() { 
-      cooldownActive = true; 
-      const ov = document.getElementById('cooldownOverlay'), circ = document.getElementById('cooldownCircle'), num = document.getElementById('cooldownNumber'); 
-      ov.classList.remove('hidden'); 
-      let s = 3; 
-      const c = 2 * Math.PI * 36; 
-      circ.style.strokeDasharray = c; 
-      circ.style.strokeDashoffset = 0; 
-      num.textContent = s; 
-      cooldownInterval = setInterval(() => { 
-        s--; 
-        num.textContent = s; 
-        circ.style.strokeDashoffset = c * (1 - s / 3); 
-        if (s <= 0) clearCooldown(); 
-      }, 1000); 
-    }
-    
-    function clearCooldown() { 
-      cooldownActive = false; 
-      if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; } 
-      document.getElementById('cooldownOverlay').classList.add('hidden'); 
+      // Use DocumentFragment for better performance
+      const fragment = document.createDocumentFragment();
+      
+      data.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${item.id}`;
+        
+        const fisikText = item.fisik !== null ? item.fisik : '-';
+        let selisihText = '-', sClass = 'selisih-zero';
+        if (item.selisih !== null) {
+          const s = item.selisih;
+          if (s > 0) { sClass = 'selisih-positive'; selisihText = `+${s}`; }
+          else if (s < 0) { sClass = 'selisih-negative'; selisihText = String(s); }
+          else { selisihText = '0'; }
+        }
+        
+        tr.innerHTML = `
+          <td class="font-mono">${item.no}</td>
+          <td class="font-mono font-medium">${esc(item.part)}</td>
+          <td>${esc(item.deskripsi)}</td>
+          <td class="text-right font-mono">${item.qty}</td>
+          <td class="text-right font-mono">${item.qtyAlloc}</td>
+          <td class="text-right font-mono font-bold text-yellow-400">${item.available}</td>
+          <td class="text-right font-mono fisik-value">${fisikText}</td>
+          <td class="text-right font-mono ${sClass}">${selisihText}</td>
+          <td class="text-center">
+            <button onclick="openEditModal('${item.id}')" class="p-2 hover:bg-gray-700 rounded-lg transition-colors" title="Edit">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </button>
+          </td>
+        `;
+        fragment.appendChild(tr);
+      });
+      
+      tableBody.innerHTML = '';
+      tableBody.appendChild(fragment);
     }
 
-    function setupManualInput() { 
-      const bi = document.getElementById('barcodeInput'); 
-      bi.addEventListener('input', e => { 
-        const v = e.target.value.trim(); 
-        if (v.length >= 2) { 
-          const f = stockData.find(i => i.part.toLowerCase() === v.toLowerCase() || i.part.toLowerCase().includes(v.toLowerCase())); 
-          if (f) { 
-            document.getElementById('scanResultManual').classList.remove('hidden'); 
-            document.getElementById('scanResultTextManual').textContent = `${f.part} - ${f.deskripsi} (Available: ${f.available})`; 
-          } else document.getElementById('scanResultManual').classList.add('hidden'); 
-        } else document.getElementById('scanResultManual').classList.add('hidden'); 
-      }); 
-      bi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); processManualInput(); } }); 
+    function updateStats() {
+      const total = stockData.length;
+      const counted = stockData.filter(i => i.fisik !== null).length;
+      const pending = total - counted;
+      const diff = stockData.filter(i => i.selisih !== null && i.selisih !== 0).length;
+      
+      // Animate stat changes
+      animateStat(statTotal, total);
+      animateStat(statCounted, counted);
+      animateStat(statPending, pending);
+      animateStat(statDiff, diff);
     }
+
+    function animateStat(element, value) {
+      const current = parseInt(element.textContent) || 0;
+      if (current !== value) {
+        element.textContent = value;
+        element.classList.remove('pulse');
+        // Force reflow
+        void element.offsetWidth;
+        element.classList.add('pulse');
+      }
+    }
+
+    function updateButtons(hasData) {
+      $('btnDownloadExcel').disabled = !hasData;
+      $('btnDownloadPDF').disabled = !hasData;
+      $('btnReset').disabled = !hasData || !isFirebaseConnected;
+    }
+
+    function updateConnectionStatus(status, text) {
+      statusDot.className = 'status-dot ' + status;
+      statusText.textContent = text;
+    }
+
+    function filterData() {
+      const q = searchInput.value.toLowerCase().trim();
+      if (!q) {
+        filteredData = [...stockData];
+      } else {
+        filteredData = stockData.filter(i => 
+          i.no.toString().includes(q) || 
+          i.part.toLowerCase().includes(q) || 
+          i.deskripsi.toLowerCase().includes(q)
+        );
+      }
+      renderTable();
+    }
+
+    function esc(t) {
+      const d = document.createElement('div');
+      d.textContent = t;
+      return d.innerHTML;
+    }
+
+    function forceRefresh() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      connectToFirebase();
+      showToast('Refresh data...', 'info');
+    }
+
+    function highlightRow(id) {
+      const row = document.getElementById(`row-${id}`);
+      if (row) {
+        row.classList.remove('highlight');
+        // Force reflow
+        void row.offsetWidth;
+        row.classList.add('highlight');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function flashUpdate(id) {
+      const row = document.getElementById(`row-${id}`);
+      if (row) {
+        row.classList.remove('flash-update');
+        // Force reflow
+        void row.offsetWidth;
+        row.classList.add('flash-update');
+      }
+    }
+
+    // =============================================
+    // SCANNER FUNCTIONS
+    // =============================================
     
-    async function processManualInput() { 
-      const pn = document.getElementById('barcodeInput').value.trim(); 
-      const qty = parseInt(document.getElementById('qtyInputManual').value); 
-      if (!pn) { showToast('Masukkan Part Number', 'error'); return; } 
-      if (isNaN(qty) || qty < 0) { showToast('Masukkan Fisik valid', 'error'); return; } 
-      const idx = stockData.findIndex(i => i.part.toLowerCase() === pn.toLowerCase()); 
-      if (idx === -1) { playErrorBeep(); showToast(`Part "${pn}" tidak ditemukan`, 'error'); return; } 
+    async function onScanSuccess(decodedText) {
+      if (cooldownActive) return;
+      const pn = decodedText.trim();
+      const item = stockData.find(i => i.part.toLowerCase() === pn.toLowerCase());
       
-      playSuccessBeep(); 
-      const newSelisih = qty - stockData[idx].available; 
-      stockData[idx].fisik = qty; 
-      stockData[idx].selisih = newSelisih; 
-      
-      // Update Firebase
-      if (stockData[idx].id) {
-        await updateFisikFirebase(stockData[idx].id, qty, newSelisih);
+      if (!item) {
+        playErrorBeep();
+        $('scanResult').classList.remove('hidden');
+        $('scanResultText').textContent = `Part "${pn}" tidak ditemukan`;
+        $('scanResultText').className = 'font-medium text-red-400';
+        startCooldown();
+        return;
       }
       
-      document.getElementById('searchInput').value = pn; 
-      highlightSearchInput(); 
-      filterData(); 
-      updateStats(); 
-      const row = document.getElementById(`row-${idx}`); 
-      if (row) { row.classList.add('highlight'); scrollToRow(idx); } 
-      document.getElementById('barcodeInput').value = ''; 
-      document.getElementById('qtyInputManual').value = ''; 
-      document.getElementById('scanResultManual').classList.add('hidden'); 
-      document.getElementById('barcodeInput').focus(); 
-      showToast(`${stockData[idx].part} — Fisik: ${qty}, Selisih: ${newSelisih > 0 ? '+' : ''}${newSelisih}`, 'success'); 
+      playSuccessBeep();
+      const newFisik = (item.fisik || 0) + 1;
+      const newSelisih = newFisik - item.available;
+      
+      // Update local state immediately (optimistic update)
+      item.fisik = newFisik;
+      item.selisih = newSelisih;
+      
+      // Update UI immediately
+      updateStats();
+      renderTable();
+      flashUpdate(item.id);
+      highlightRow(item.id);
+      
+      $('scanSuccess').classList.remove('hidden');
+      setTimeout(() => $('scanSuccess').classList.add('hidden'), 500);
+      
+      $('scanResult').classList.remove('hidden');
+      $('scanResultText').textContent = `${item.part} - Fisik: ${newFisik} | Selisih: ${newSelisih > 0 ? '+' : ''}${newSelisih}`;
+      $('scanResultText').className = 'font-medium text-green-400';
+      
+      searchInput.value = pn;
+      filterData();
+      
+      // Update Firebase in background
+      await updateFisikFirebase(item.id, newFisik, newSelisih);
+      
+      startCooldown();
+    }
+
+    async function processManualInput() {
+      const pn = $('barcodeInput').value.trim();
+      const qty = parseInt($('qtyInputManual').value);
+      
+      if (!pn) { showToast('Masukkan Part Number', 'error'); return; }
+      if (isNaN(qty) || qty < 0) { showToast('Masukkan Fisik valid', 'error'); return; }
+      
+      const item = stockData.find(i => i.part.toLowerCase() === pn.toLowerCase());
+      if (!item) {
+        playErrorBeep();
+        showToast(`Part "${pn}" tidak ditemukan`, 'error');
+        return;
+      }
+      
+      playSuccessBeep();
+      const newSelisih = qty - item.available;
+      
+      // Optimistic update
+      item.fisik = qty;
+      item.selisih = newSelisih;
+      
+      updateStats();
+      renderTable();
+      flashUpdate(item.id);
+      highlightRow(item.id);
+      
+      searchInput.value = pn;
+      filterData();
+      
+      // Update Firebase in background
+      await updateFisikFirebase(item.id, qty, newSelisih);
+      
+      $('barcodeInput').value = '';
+      $('qtyInputManual').value = '';
+      $('scanResultManual').classList.add('hidden');
+      $('barcodeInput').focus();
+      
+      showToast(`${item.part} — Fisik: ${qty}, Selisih: ${newSelisih > 0 ? '+' : ''}${newSelisih}`, 'success');
     }
 
     // =============================================
     // EDIT MODAL
     // =============================================
-    function openEditModal(idx) { 
-      const item = stockData[idx]; 
-      document.getElementById('editPart').textContent = item.part; 
-      document.getElementById('editDesc').textContent = item.deskripsi; 
-      document.getElementById('editQty').textContent = item.qty; 
-      document.getElementById('editQtyAlloc').textContent = item.qtyAlloc; 
-      document.getElementById('editAvailable').textContent = item.available; 
-      document.getElementById('editQtyFisik').value = item.fisik !== null ? item.fisik : ''; 
-      document.getElementById('editIndex').value = idx; 
-      document.getElementById('editDocId').value = item.id || ''; 
-      document.getElementById('editModal').classList.add('active'); 
-      setTimeout(() => document.getElementById('editQtyFisik').focus(), 100); 
+    
+    function openEditModal(id) {
+      const item = stockData.find(i => i.id === id);
+      if (!item) return;
+      
+      $('editPart').textContent = item.part;
+      $('editDesc').textContent = item.deskripsi;
+      $('editQty').textContent = item.qty;
+      $('editQtyAlloc').textContent = item.qtyAlloc;
+      $('editAvailable').textContent = item.available;
+      $('editQtyFisik').value = item.fisik !== null ? item.fisik : '';
+      $('editDocId').value = item.id;
+      $('editModal').classList.add('active');
+      setTimeout(() => $('editQtyFisik').focus(), 100);
     }
-    
-    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
-    
-    async function saveEdit() { 
-      const idx = parseInt(document.getElementById('editIndex').value); 
-      const docId = document.getElementById('editDocId').value; 
-      const val = document.getElementById('editQtyFisik').value; 
-      const newFisik = val === '' ? null : parseInt(val) || 0; 
-      const newSelisih = newFisik !== null ? newFisik - stockData[idx].available : null; 
+
+    function closeEditModal() {
+      $('editModal').classList.remove('active');
+    }
+
+    async function saveEdit() {
+      const docId = $('editDocId').value;
+      const val = $('editQtyFisik').value;
+      const newFisik = val === '' ? null : parseInt(val) || 0;
       
-      stockData[idx].fisik = newFisik; 
-      stockData[idx].selisih = newSelisih; 
+      const item = stockData.find(i => i.id === docId);
+      if (!item) return;
       
+      const newSelisih = newFisik !== null ? newFisik - item.available : null;
+      
+      // Optimistic update
+      item.fisik = newFisik;
+      item.selisih = newSelisih;
+      
+      updateStats();
+      renderTable();
+      flashUpdate(item.id);
+      highlightRow(item.id);
+      
+      closeEditModal();
+      
+      // Update Firebase in background
       if (docId) {
         await updateFisikFirebase(docId, newFisik, newSelisih);
       }
       
-      document.getElementById('searchInput').value = stockData[idx].part; 
-      highlightSearchInput(); 
-      filterData(); 
-      updateStats(); 
-      closeEditModal(); 
-      const row = document.getElementById(`row-${idx}`); 
-      if (row) { row.classList.add('highlight'); scrollToRow(idx); } 
-      showToast('Fisik & Selisih diperbarui', 'success'); 
+      showToast('Fisik & Selisih diperbarui', 'success');
     }
 
     // =============================================
-    // EXPORTS
+    // FILE UPLOAD
     // =============================================
-    function downloadExcel() { 
-      if (!stockData.length) return; 
-      const exp = [['NO', 'PART', 'DESKRIPSI PART', 'QTY', 'QTY ALLOC', 'AVAILABLE', 'FISIK', 'SELISIH']]; 
-      stockData.forEach(i => { 
-        exp.push([i.no, i.part, i.deskripsi, i.qty, i.qtyAlloc, i.available, i.fisik !== null ? i.fisik : '', i.selisih !== null ? i.selisih : '']); 
-      }); 
-      const ws = XLSX.utils.aoa_to_sheet(exp); 
-      ws['!cols'] = [{ wch: 6 }, { wch: 20 }, { wch: 40 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }]; 
-      const wb = XLSX.utils.book_new(); 
-      XLSX.utils.book_append_sheet(wb, ws, 'Stock Opname'); 
-      XLSX.writeFile(wb, `Stock_Opname_${new Date().toISOString().split('T')[0]}.xlsx`); 
-      showToast('Excel berhasil diunduh', 'success'); 
-    }
     
-    function downloadPDF() { 
-      if (!stockData.length) return; 
-      const { jsPDF } = window.jspdf; 
-      const doc = new jsPDF('p', 'mm', 'a4'); 
-      doc.setFontSize(16); doc.setFont(undefined, 'bold'); 
-      doc.text('LAPORAN STOCK OPNAME SPAREPART', 105, 15, { align: 'center' }); 
-      doc.setFontSize(10); doc.setFont(undefined, 'normal'); 
-      doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`, 105, 22, { align: 'center' }); 
-      const counted = stockData.filter(i => i.fisik !== null).length; 
-      const diff = stockData.filter(i => i.selisih !== null && i.selisih !== 0).length; 
-      doc.setFontSize(9); 
-      doc.text(`Total: ${stockData.length}  |  Dihitung: ${counted}  |  Selisih: ${diff}`, 105, 28, { align: 'center' }); 
+    function setupFileUpload() {
+      const dz = $('dropZone');
+      const fi = $('fileInput');
+      
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+      });
+      fi.addEventListener('change', e => {
+        if (e.target.files[0]) processFile(e.target.files[0]);
+      });
+    }
+
+    function processFile(file) {
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+          const data = [];
+          
+          for (let i = 1; i < json.length; i++) {
+            const r = json[i];
+            if (r && r[0] !== undefined && r[0] !== '') {
+              const qty = Number(r[3]) || 0, qtyAlloc = Number(r[4]) || 0;
+              data.push({
+                no: Number(r[0]) || i,
+                part: String(r[1] || '').trim(),
+                deskripsi: String(r[2] || '').trim(),
+                qty,
+                qtyAlloc,
+                available: qty - qtyAlloc,
+                fisik: null,
+                selisih: null
+              });
+            }
+          }
+          
+          if (!data.length) {
+            showToast('Tidak ada data valid', 'error');
+            return;
+          }
+          
+          await importToFirebase(data);
+          
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca Excel', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =============================================
+    // EXPORT FUNCTIONS
+    // =============================================
+    
+    function downloadExcel() {
+      if (!stockData.length) return;
+      const exp = [['NO', 'PART', 'DESKRIPSI PART', 'QTY', 'QTY ALLOC', 'AVAILABLE', 'FISIK', 'SELISIH']];
+      stockData.forEach(i => {
+        exp.push([i.no, i.part, i.deskripsi, i.qty, i.qtyAlloc, i.available, 
+          i.fisik !== null ? i.fisik : '', i.selisih !== null ? i.selisih : '']);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(exp);
+      ws['!cols'] = [{ wch: 6 }, { wch: 20 }, { wch: 40 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Stock Opname');
+      XLSX.writeFile(wb, `Stock_Opname_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Excel berhasil diunduh', 'success');
+    }
+
+    function downloadPDF() {
+      if (!stockData.length) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a4');
+      doc.setFontSize(16); doc.setFont(undefined, 'bold');
+      doc.text('LAPORAN STOCK OPNAME SPAREPART', 105, 15, { align: 'center' });
+      doc.setFontSize(10); doc.setFont(undefined, 'normal');
+      doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`, 105, 22, { align: 'center' });
+      
+      const counted = stockData.filter(i => i.fisik !== null).length;
+      const diff = stockData.filter(i => i.selisih !== null && i.selisih !== 0).length;
+      doc.setFontSize(9);
+      doc.text(`Total: ${stockData.length}  |  Dihitung: ${counted}  |  Selisih: ${diff}`, 105, 28, { align: 'center' });
+      
       let totalQty = 0, totalAlloc = 0, totalAvail = 0, totalFisik = 0, totalSelisih = 0, fisikCount = 0;
-      stockData.forEach(i => { totalQty += i.qty; totalAlloc += i.qtyAlloc; totalAvail += i.available; if(i.fisik !== null) { totalFisik += i.fisik; fisikCount++; } if(i.selisih !== null) { totalSelisih += i.selisih; } });
-      const fmt = (num) => { if(num === null || num === undefined) return '-'; return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
-      const td = stockData.map(i => [ i.no, i.part, i.deskripsi.substring(0, 30), fmt(i.qty), fmt(i.qtyAlloc), fmt(i.available), i.fisik !== null ? fmt(i.fisik) : '-', i.selisih !== null ? (i.selisih > 0 ? `+${fmt(i.selisih)}` : fmt(i.selisih)) : '-' ]); 
-      td.push(['', '', { content: 'TOTAL', styles: { fontStyle: 'bold', halign: 'right' } }, fmt(totalQty), fmt(totalAlloc), fmt(totalAvail), fisikCount > 0 ? fmt(totalFisik) : '-', fisikCount > 0 ? (totalSelisih > 0 ? `+${fmt(totalSelisih)}` : fmt(totalSelisih)) : '-']);
-      doc.autoTable({ 
-        startY: 33, head: [['NO', 'PART', 'DESKRIPSI', 'QTY', 'ALLOC', 'AVAIL', 'FISIK', 'SELISIH']], body: td, theme: 'striped', 
-        headStyles: { fillColor: [26, 26, 29], textColor: 250, fontStyle: 'bold', fontSize: 7 }, bodyStyles: { fontSize: 6.5, cellPadding: 2 }, 
-        didParseCell: function(data) { 
-          if (data.row.index === td.length - 1) { data.cell.styles.fillColor = [250, 204, 21]; data.cell.styles.textColor = [10, 10, 11]; data.cell.styles.fontStyle = 'bold'; data.cell.styles.fontSize = 7.5; }
-          if (data.column.index === 7 && data.row.index < td.length - 1) { const v = data.cell.raw; if (typeof v === 'string') { if (v.startsWith('+')) data.cell.styles.textColor = [34, 197, 94]; else if (v.startsWith('-')) data.cell.styles.textColor = [239, 68, 68]; } } 
-        }, columnStyles: { 0: { halign: 'center', cellWidth: 8 }, 1: { cellWidth: 26 }, 2: { cellWidth: 52 }, 3: { halign: 'center', cellWidth: 14 }, 4: { halign: 'center', cellWidth: 16 }, 5: { halign: 'center', cellWidth: 16 }, 6: { halign: 'center', cellWidth: 14 }, 7: { halign: 'center', cellWidth: 16 } }, margin: { left: 10, right: 10 }
-      }); 
-      const pc = doc.internal.getNumberOfPages(); for (let i = 1; i <= pc; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150); doc.text(`Halaman ${i}/${pc}`, 105, doc.internal.pageSize.getHeight() - 10, { align: 'center' }); } 
-      doc.save(`Stock_Opname_${new Date().toISOString().split('T')[0]}.pdf`); showToast('PDF Portrait + Total berhasil diunduh', 'success'); 
+      stockData.forEach(i => {
+        totalQty += i.qty;
+        totalAlloc += i.qtyAlloc;
+        totalAvail += i.available;
+        if(i.fisik !== null) { totalFisik += i.fisik; fisikCount++; }
+        if(i.selisih !== null) { totalSelisih += i.selisih; }
+      });
+      
+      const fmt = (num) => {
+        if(num === null || num === undefined) return '-';
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      };
+      
+      const td = stockData.map(i => [
+        i.no, i.part, i.deskripsi.substring(0, 30),
+        fmt(i.qty), fmt(i.qtyAlloc), fmt(i.available),
+        i.fisik !== null ? fmt(i.fisik) : '-',
+        i.selisih !== null ? (i.selisih > 0 ? `+${fmt(i.selisih)}` : fmt(i.selisih)) : '-'
+      ]);
+      
+      td.push(['', '', { content: 'TOTAL', styles: { fontStyle: 'bold', halign: 'right' } },
+        fmt(totalQty), fmt(totalAlloc), fmt(totalAvail),
+        fisikCount > 0 ? fmt(totalFisik) : '-',
+        fisikCount > 0 ? (totalSelisih > 0 ? `+${fmt(totalSelisih)}` : fmt(totalSelisih)) : '-'
+      ]);
+      
+      doc.autoTable({
+        startY: 33,
+        head: [['NO', 'PART', 'DESKRIPSI', 'QTY', 'ALLOC', 'AVAIL', 'FISIK', 'SELISIH']],
+        body: td,
+        theme: 'striped',
+        headStyles: { fillColor: [26, 26, 29], textColor: 250, fontStyle: 'bold', fontSize: 7 },
+        bodyStyles: { fontSize: 6.5, cellPadding: 2 },
+        didParseCell: function(data) {
+          if (data.row.index === td.length - 1) {
+            data.cell.styles.fillColor = [250, 204, 21];
+            data.cell.styles.textColor = [10, 10, 11];
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fontSize = 7.5;
+          }
+          if (data.column.index === 7 && data.row.index < td.length - 1) {
+            const v = data.cell.raw;
+            if (typeof v === 'string') {
+              if (v.startsWith('+')) data.cell.styles.textColor = [34, 197, 94];
+              else if (v.startsWith('-')) data.cell.styles.textColor = [239, 68, 68];
+            }
+          }
+        },
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 8 },
+          1: { cellWidth: 26 },
+          2: { cellWidth: 52 },
+          3: { halign: 'center', cellWidth: 14 },
+          4: { halign: 'center', cellWidth: 16 },
+          5: { halign: 'center', cellWidth: 16 },
+          6: { halign: 'center', cellWidth: 14 },
+          7: { halign: 'center', cellWidth: 16 }
+        },
+        margin: { left: 10, right: 10 }
+      });
+      
+      const pc = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pc; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text(`Halaman ${i}/${pc}`, 105, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+      }
+      
+      doc.save(`Stock_Opname_${new Date().toISOString().split('T')[0]}.pdf`);
+      showToast('PDF berhasil diunduh', 'success');
     }
 
-    function clearLocalData() { 
-      if (!confirm('Hapus semua data lokal? Data di Firebase tidak terhapus.')) return; 
-      stockData = []; 
-      filteredData = []; 
-      document.getElementById('searchInput').value = ''; 
-      document.getElementById('fileInput').value = ''; 
-      renderTable(); 
-      updateStats(); 
-      updateButtons(false); 
-      showToast('Data lokal dihapus', 'info'); 
+    // =============================================
+    // SCANNER UI HELPERS
+    // =============================================
+    
+    function switchTab(tab) {
+      const ct = $('cameraTab'), mt = $('manualTab');
+      const tc = $('tabCamera'), tm = $('tabManual');
+      
+      if (tab === 'camera') {
+        ct.classList.remove('hidden');
+        mt.classList.add('hidden');
+        tc.className = 'btn btn-primary flex-1';
+        tm.className = 'btn btn-secondary flex-1';
+        startCamera();
+      } else {
+        ct.classList.add('hidden');
+        mt.classList.remove('hidden');
+        tc.className = 'btn btn-secondary flex-1';
+        tm.className = 'btn btn-primary flex-1';
+        stopCamera();
+        setTimeout(() => $('barcodeInput').focus(), 100);
+      }
     }
 
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeScannerModal(); closeEditModal(); } });
-    document.querySelectorAll('.modal-overlay').forEach(o => { o.addEventListener('click', e => { if (e.target === o) { o.classList.remove('active'); stopCamera(); clearCooldown(); } }); });
+    function openScannerModal() {
+      $('scannerModal').classList.add('active');
+      $('scanResult').classList.add('hidden');
+      loadVolumePreferences();
+      switchTab('camera');
+    }
+
+    function closeScannerModal() {
+      $('scannerModal').classList.remove('active');
+      stopCamera();
+      clearCooldown();
+    }
+
+    async function startCamera() {
+      if (html5QrCode && isScanning) return;
+      try {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: (vw, vh) => ({
+              width: Math.floor(Math.min(vw, vh) * 0.7),
+              height: Math.floor(Math.min(vw, vh) * 0.7)
+            }),
+            aspectRatio: 1.0
+          },
+          onScanSuccess,
+          () => {}
+        );
+        isScanning = true;
+      } catch {
+        showToast("Gagal mengakses kamera", "error");
+        switchTab('manual');
+      }
+    }
+
+    async function stopCamera() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch {}
+        isScanning = false;
+      }
+    }
+
+    function startCooldown() {
+      cooldownActive = true;
+      const ov = $('cooldownOverlay');
+      const circ = $('cooldownCircle');
+      const num = $('cooldownNumber');
+      ov.classList.remove('hidden');
+      
+      let s = 3;
+      const c = 2 * Math.PI * 36;
+      circ.style.strokeDasharray = c;
+      circ.style.strokeDashoffset = 0;
+      num.textContent = s;
+      
+      cooldownInterval = setInterval(() => {
+        s--;
+        num.textContent = s;
+        circ.style.strokeDashoffset = c * (1 - s / 3);
+        if (s <= 0) clearCooldown();
+      }, 1000);
+    }
+
+    function clearCooldown() {
+      cooldownActive = false;
+      if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+      }
+      $('cooldownOverlay').classList.add('hidden');
+    }
+
+    function setupManualInput() {
+      const bi = $('barcodeInput');
+      bi.addEventListener('input', () => {
+        const v = bi.value.trim();
+        if (v.length >= 2) {
+          const f = stockData.find(i => i.part.toLowerCase().includes(v.toLowerCase()));
+          if (f) {
+            $('scanResultManual').classList.remove('hidden');
+            $('scanResultTextManual').textContent = `${f.part} - ${f.deskripsi} (Available: ${f.available})`;
+          } else {
+            $('scanResultManual').classList.add('hidden');
+          }
+        } else {
+          $('scanResultManual').classList.add('hidden');
+        }
+      });
+      bi.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          processManualInput();
+        }
+      });
+    }
+
+    // =============================================
+    // AUDIO
+    // =============================================
+    
+    function initAudio() {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      } catch {}
+    }
+
+    function resumeAudio() {
+      if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    }
+
+    function playBeep(freq = 880, dur = 150, type = 'sine') {
+      if (!audioContext || isMuted) return;
+      resumeAudio();
+      const o = audioContext.createOscillator();
+      const g = audioContext.createGain();
+      o.connect(g);
+      g.connect(audioContext.destination);
+      o.frequency.value = freq;
+      o.type = type;
+      g.gain.setValueAtTime(0, audioContext.currentTime);
+      g.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+      g.gain.linearRampToValueAtTime(volume, audioContext.currentTime + dur / 1000);
+      g.gain.linearRampToValueAtTime(0, audioContext.currentTime + dur / 1000 + 0.05);
+      o.start(audioContext.currentTime);
+      o.stop(audioContext.currentTime + dur / 1000 + 0.05);
+    }
+
+    function playSuccessBeep() {
+      if (!audioContext || isMuted) return;
+      resumeAudio();
+      playBeep(1200, 100);
+      setTimeout(() => playBeep(1000, 100), 120);
+    }
+
+    function playErrorBeep() {
+      if (!audioContext || isMuted) return;
+      resumeAudio();
+      playBeep(300, 300, 'square');
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      updateVolumeIcon();
+      localStorage.setItem('scannerMuted', isMuted);
+    }
+
+    function updateVolume() {
+      volume = $('volumeSlider').value / 100;
+      isMuted = volume === 0;
+      updateVolumeIcon();
+      localStorage.setItem('scannerVolume', volume);
+    }
+
+    function updateVolumeIcon() {
+      const icon = $('volumeIcon');
+      const slider = $('volumeSlider');
+      if (isMuted || volume === 0) {
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        `;
+        slider.value = 0;
+      } else {
+        icon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        `;
+        slider.value = volume * 100;
+      }
+    }
+
+    function loadVolumePreferences() {
+      const sv = localStorage.getItem('scannerVolume');
+      const sm = localStorage.getItem('scannerMuted');
+      if (sv !== null) {
+        volume = parseFloat(sv);
+        $('volumeSlider').value = volume * 100;
+      }
+      if (sm !== null) isMuted = sm === 'true';
+      updateVolumeIcon();
+    }
+
+    // =============================================
+    // TOAST
+    // =============================================
+    
+    function showToast(msg, type = 'info') {
+      const container = $('toastContainer');
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      const icons = {
+        success: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>',
+        error: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>',
+        info: '<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      };
+      t.innerHTML = `${icons[type] || icons.info}<span>${msg}</span>`;
+      container.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(100%)';
+        t.style.transition = 'all 0.3s ease';
+        setTimeout(() => t.remove(), 300);
+      }, 3500);
+    }
+
+    // =============================================
+    // KEYBOARD SHORTCUTS
+    // =============================================
+    
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeScannerModal();
+        closeEditModal();
+      }
+      if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(o => {
+      o.addEventListener('click', e => {
+        if (e.target === o) {
+          o.classList.remove('active');
+          stopCamera();
+          clearCooldown();
+        }
+      });
+    });
+
+    // =============================================
+    // INIT
+    // =============================================
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkLoginStatus();
+      setupFileUpload();
+      setupManualInput();
+      initAudio();
+      loadVolumePreferences();
+      
+      // Auto-connect after login
+      if (localStorage.getItem('stockOpnameLoggedIn') === 'true') {
+        connectToFirebase();
+      }
+      
+      // Update last updated time
+      setInterval(updateLastUpdated, 10000);
+    });
   </script>
 </body>
 </html>
